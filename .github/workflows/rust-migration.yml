@@ -1,0 +1,62 @@
+name: Rust Migration CI + Windows EXE
+
+on:
+  push:
+    branches: [rust-migration]
+  pull_request:
+    branches: [rust-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-migration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust core checks
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Rust tests
+        run: cargo test --workspace --all-targets
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  windows-exe:
+    name: Existing VEXORA portable EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and prepare renderer
+        run: npm install
+      - name: Check renderer JavaScript syntax
+        shell: pwsh
+        run: Get-Content renderer/app.js -Raw | node --input-type=module --check
+      - name: Build portable EXE
+        run: npm run dist
+      - name: Verify EXE
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/VEXORA.exe")) { throw "dist/VEXORA.exe was not created" }
+          $exe = Get-Item "dist/VEXORA.exe"
+          if ($exe.Length -lt 1000000) { throw "EXE is unexpectedly small ($($exe.Length) bytes)" }
+          $exe | Format-List Name,Length,LastWriteTime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VEXORA-rust-migration-exe
+          path: dist/VEXORA.exe
+          if-no-files-found: error
+          retention-days: 14

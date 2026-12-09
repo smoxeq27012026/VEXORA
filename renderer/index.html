@@ -1,23 +1,23 @@
 <!DOCTYPE html><html data-theme="dark"><head><meta charset="utf-8"><title>VEXORA</title>
 <style>
-:root{--bg:#1b1c20;--p1:#25272c;--p2:#2e3036;--p3:#383b42;--tx:#d9dbe0;--mu:#8a8f99;--ac:#4f8cff;--sh:0 4px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.05)}
+:root{--bg:#17191d;--p1:#202329;--p2:#262b32;--p3:#303741;--tx:#e5e9f0;--mu:#9099a8;--ac:#4c91ff;--line:rgba(255,255,255,.075);--glow:rgba(76,145,255,.22);--sh:0 12px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035),0 0 0 1px var(--line)}
 [data-theme=gray]{--bg:#3a3c40;--p1:#45474c;--p2:#505359;--p3:#5c6066;--tx:#eceef2;--mu:#b0b4bc;--ac:#f0a030}
 [data-theme=light]{--bg:#cfd2d8;--p1:#e4e6ea;--p2:#f1f2f5;--p3:#fff;--tx:#1c1e22;--mu:#666b75;--ac:#2f6df0;--sh:0 4px 14px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:12px system-ui,sans-serif;overflow:hidden}
 #app{display:grid;position:relative;height:100vh;min-width:0;min-height:0;grid-template-areas:"top top top" "L vp R" "B B B";grid-template-columns:minmax(170px,var(--left-width,230px)) minmax(320px,1fr) minmax(210px,var(--right-width,270px));grid-template-rows:44px minmax(0,1fr) minmax(100px,var(--bottom-height,150px));gap:8px;padding:8px}
-.pn{background:var(--p1);border-radius:12px;box-shadow:var(--sh);padding:8px;overflow:auto;min-width:0;min-height:0}
-.in{background:var(--p2);border-radius:8px;padding:8px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.12)}
+.pn{background:linear-gradient(145deg,rgba(255,255,255,.018),transparent 36%),var(--p1);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:8px;overflow:auto;min-width:0;min-height:0}
+.in{background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 65%),var(--p2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 4px 14px rgba(0,0,0,.08)}
 h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
 #top{grid-area:top;display:flex;gap:6px;align-items:center}#L{grid-area:L}#R{grid-area:R}#B{grid-area:B;display:flex;gap:8px}
 #vp{grid-area:vp;border-radius:12px;overflow:hidden;box-shadow:var(--sh);position:relative;min-width:0;min-height:0}#vp canvas{display:block}
-button,.btn{background:var(--p2);color:var(--tx);border:0;border-radius:8px;height:30px;min-width:30px;padding:0 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.15)}
-button:hover{background:var(--p3)}button.on{background:var(--ac);color:#fff}
+button,.btn{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--p2);color:var(--tx);border:1px solid var(--line);border-radius:8px;height:30px;min-width:30px;padding:0 8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045);transition:background .14s,border-color .14s,box-shadow .14s}
+button:hover{background:var(--p3);border-color:rgba(110,165,255,.3)}button.on{background:rgba(76,145,255,.19);color:#dceaff;border-color:rgba(76,145,255,.62);box-shadow:inset 0 0 0 1px rgba(76,145,255,.16),0 0 16px var(--glow)}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;align-items:center;gap:6px;margin:4px 0}.row label{width:70px;color:var(--mu)}.row input[type=range]{flex:1}
 select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-radius:6px;padding:6px 8px;flex:1;min-width:0}select{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 7px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}select:focus,input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}input[type=range]{accent-color:var(--ac)}input[type=checkbox]{accent-color:var(--ac)}
 .t{padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}.t:hover{background:var(--p3)}.t.s{background:var(--ac);color:#fff}
 .sp{flex:1}.card{background:var(--p2);border-radius:8px;padding:8px;min-width:120px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(128,128,128,.15)}
-#uvp{position:absolute;right:10px;bottom:10px;z-index:5;width:min(540px,calc(100% - 20px));height:min(650px,calc(100% - 20px));max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;resize:both;background:var(--p1);border-radius:12px;box-shadow:var(--sh);padding:6px}#uvc{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;cursor:crosshair;touch-action:none}input[type=number]{width:62px;background:var(--p3);color:var(--tx);border:0;border-radius:6px;padding:4px}
+#uvp{position:absolute;right:10px;bottom:10px;z-index:20;width:min(620px,calc(100% - 20px));height:min(680px,calc(100% - 20px));min-width:320px;min-height:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:hidden;resize:both;display:flex;flex-direction:column;gap:5px;background:var(--p1);border:1px solid rgba(120,165,255,.2);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 26px rgba(76,145,255,.08);padding:8px}#uvp[hidden]{display:none}#uvp>.row{flex:0 0 auto;flex-wrap:nowrap;min-width:0}#uvc{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;flex:1 1 auto;aspect-ratio:1;object-fit:contain;align-self:center;border-radius:8px;cursor:crosshair;touch-action:none;background:#17191e}input[type=number]{width:62px;background:var(--p3);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px}
 </style><style>
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--p1);border-radius:8px}::-webkit-scrollbar-thumb{background:var(--p3);border:2px solid var(--p1);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--mu)}
 .splitter{position:absolute;z-index:30;background:transparent;touch-action:none}.splitter:after{content:"";position:absolute;background:var(--p3);border-radius:8px;opacity:.65;transition:opacity .15s}.splitter:hover:after,.splitter:active:after{background:var(--ac);opacity:1}
@@ -25,10 +25,12 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 #split-bottom{left:calc(8px + var(--left-width,230px) + 8px);right:calc(8px + var(--right-width,270px) + 8px);bottom:calc(8px + var(--bottom-height,150px) + 4px);height:10px;cursor:row-resize;transform:translateY(50%)}#split-bottom:after{top:4px;left:0;right:0;height:2px}
 #startup-error{padding-right:48px}#startup-error-close{position:absolute;right:8px;top:8px;width:30px;height:30px;font-size:20px;line-height:1}
 @media(max-width:1100px){#app{grid-template-columns:minmax(150px,var(--left-width,200px)) minmax(250px,1fr) minmax(190px,var(--right-width,220px))}}
+#R{display:flex;flex-direction:column;gap:6px}#R>.in{margin:0}#R section{min-height:0}#R section[hidden]{display:none}.inspector-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:sticky;top:-8px;z-index:4;padding:2px 0 7px;background:var(--p1)}.inspector-tabs button{min-width:0;padding:0 4px;font-size:11px}.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}.asset-card{height:auto;min-width:0;padding:5px;display:flex;flex-direction:column;gap:5px;text-align:left;overflow:hidden}.asset-thumb{width:100%;height:66px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:7px;background:linear-gradient(145deg,#353c48,#1d222a);color:#aab8ca;font-weight:700}.asset-thumb img{width:100%;height:100%;object-fit:cover}.asset-thumb small{position:absolute;right:5px;bottom:4px;font-size:9px;opacity:.7}.asset-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.brush-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.brush-preset{height:auto;min-width:0;padding:4px;display:flex;flex-direction:column;gap:3px;font-size:10px}.brush-preset canvas{width:100%;height:38px;object-fit:contain;border-radius:5px}.brush-preset.on{border-color:var(--ac);box-shadow:0 0 12px var(--glow)}#action-menu{position:absolute;z-index:50;top:44px;left:50%;transform:translateX(-50%);min-width:210px;padding:8px;background:var(--p1);border:1px solid rgba(100,155,255,.32);border-radius:10px;box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 18px var(--glow)}#action-menu[hidden]{display:none}#action-menu button{width:100%;justify-content:flex-start;margin:2px 0}#vp{background:radial-gradient(ellipse at 50% 42%,#30343b 0%,#1b1e23 65%,#17191d 100%)}.card{border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 16px rgba(0,0,0,.12)}
+@media(max-width:1100px){#R{font-size:11px}.brush-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><div id="app">
 <header id="top" class="pn" style="display:flex"></header>
 <aside id="L" class="pn"><div class="in"><h4>Scene</h4><div id="tree"></div></div></aside>
-<main id="vp"><div id="uvp" hidden>
+<main id="vp"><div id="action-menu" hidden><button id="action-separate">Separate selected faces (P)</button><button id="action-menu-close">Close</button></div><div id="uvp" hidden>
 <div class="row"><button data-um="paint" class="on">Paint</button><button data-um="edit">UV Edit</button><span class="sp"></span><button id="uvx" title="Close">&#10005;</button></div>
 <div class="row" id="rp"><input type="color" id="uc_col" value="#c0392b"><label style="width:auto">Size</label><input type="range" id="uc_size" min="2" max="150" value="30"><label style="width:auto">Angle</label><input type="range" id="uc_ang" min="0" max="360" value="0"></div>
 <div class="row" id="re" style="display:none;flex-wrap:wrap"><button data-us="vert" class="on">Vertex</button><button data-us="face">Face</button><button data-ut="move" class="on">Move</button><button data-ut="rot">Rotate</button><button data-ut="scl">Scale</button>
@@ -36,6 +38,8 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 <div class="row" id="rn" style="display:none;flex-wrap:wrap"><label style="width:auto">U</label><input type="number" id="un" step=".01"><label style="width:auto">V</label><input type="number" id="vn" step=".01"><label style="width:auto">Scale</label><input type="number" id="sn" step=".1" value="1"><button id="sap">Apply</button><label style="width:auto">Rot&deg;</label><input type="number" id="rn_" step="5" value="0"><button id="rap">Apply</button></div>
 <canvas id="uvc" width="520" height="520"></canvas></div></main>
 <aside id="R" class="pn">
+<div class="inspector-tabs"><button data-inspector="paint" class="on">Paint</button><button data-inspector="light">Light</button><button data-inspector="material">Material</button><button data-inspector="transform">Transform</button></div>
+<section id="panel-paint">
 <div class="in"><h4>Layers</h4><div class="row" style="display:none"><label>Slot</label><select id="slot"></select></div><div id="layers"></div>
 <div class="row"><button id="ladd">+ Layer</button><button id="lmask">+ Mask</button><button id="ldel">Delete</button></div>
 <div class="row"><label>Opacity</label><input type="range" id="lop" min="0" max="1" step=".05" value="1"></div>
@@ -47,7 +51,8 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 <div class="row"><label>Size</label><input type="range" id="size" min="2" max="150" value="30"></div>
 <div class="row"><label>Hardness</label><input type="range" id="hard" min="0" max=".95" step=".05" value=".5"></div>
 <div class="row"><label>Opacity</label><input type="range" id="alpha" min=".05" max="1" step=".05" value="1"></div>
-<div class="row"><label>Shape</label><select id="shape"><option value="rd">Round</option><option value="sq">Square</option></select></div>
+<div class="row"><label>Shape</label><select id="shape"><option value="rd">Soft round</option><option value="sq">Square</option><option value="spray">Spray</option><option value="dots">Dots</option><option value="chalk">Chalk</option><option value="star">Star</option><option value="line">Line</option></select></div>
+<h4>Brush Presets</h4><div id="brush-presets" class="brush-grid"></div>
 <div class="row"><label>Angle</label><input type="range" id="ang2" min="0" max="360" value="0"></div>
 <div class="row"><label>Aspect</label><input type="range" id="asp" min=".1" max="1" step=".05" value="1"></div>
 <div class="row"><label>Mirror</label><select id="mir"><option value="none">Off</option><option value="uvx">UV X</option><option value="uvy">UV Y</option><option value="uvxy">UV X+Y</option></select></div>
@@ -55,15 +60,17 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 <div class="row"><label><input type="checkbox" id="erase"> Erase</label><label style="width:auto"><input type="checkbox" id="lim" checked> Only selected faces</label></div>
 <div class="row"><button id="fill">Fill faces</button><button id="imp">Import image</button><input type="file" id="impf" accept="image/*" hidden></div>
 <div class="row" style="color:var(--mu)">Mask: value &lt; 0.5 hides, &ge; 0.5 reveals</div></div>
-<div class="in"><h4>Material</h4><div class="row"><label>Height</label><input type="range" id="bump" min="0" max="5" step=".1" value="1"></div><div class="row"><label>AO</label><input type="range" id="aoi" min="0" max="2" step=".05" value="1"></div></div><div class="in"><h4>Lighting</h4>
+</section>
+<section id="panel-light" hidden><div class="in"><h4>Lighting</h4>
 <div class="row"><label>Sun</label><input type="range" id="sun" min="0" max="6" step=".1" value="2.5"></div>
 <div class="row"><label>Sun angle</label><input type="range" id="ang" min="0" max="360" value="40"></div>
 <div class="row"><label>Ambient</label><input type="range" id="amb" min="0" max="2" step=".05" value=".6"></div>
 <div class="row"><label>Reflect</label><input type="range" id="env" min="0" max="3" step=".05" value="1"></div>
-<div class="row"><label>Exposure</label><input type="range" id="exp" min=".2" max="3" step=".05" value="1"></div></div>
-<div class="in"><h4>Theme</h4><div class="row"><button data-th="dark">Dark</button><button data-th="gray">Gray</button><button data-th="light">Light</button></div></div>
+<div class="row"><label>Exposure</label><input type="range" id="exp" min=".2" max="3" step=".05" value="1"></div></div></section>
+<section id="panel-material" hidden><div class="in"><h4>Material</h4><div class="row"><label>Height</label><input type="range" id="bump" min="0" max="5" step=".1" value="1"></div><div class="row"><label>AO</label><input type="range" id="aoi" min="0" max="2" step=".05" value="1"></div></div><div class="in"><h4>Theme</h4><div class="row"><button data-th="dark">Dark</button><button data-th="gray">Gray</button><button data-th="light">Light</button></div></div></section>
+<section id="panel-transform" hidden><div class="in"><h4>Transform</h4><p style="color:var(--mu)">G Move · R Rotate · S Scale</p><div class="row"><label>Position X</label><input id="tx" type="number" step=".1"></div><div class="row"><label>Y</label><input id="ty" type="number" step=".1"></div><div class="row"><label>Z</label><input id="tz" type="number" step=".1"></div><div class="row"><button id="transform-apply">Apply position</button><button id="frame">Frame</button></div></div></section>
 </aside>
-<footer id="B" class="pn"><div class="in" style="flex:1;overflow:auto"><h4>Assets Explorer</h4><div class="row"><button id="odir">Open folder</button></div><div id="assets"></div></div>
+<footer id="B" class="pn"><div class="in" style="flex:1;overflow:auto"><h4>Assets Explorer</h4><div class="row"><button id="odir">Open folder</button></div><div id="assets" class="asset-grid"></div></div>
 <div class="in" style="flex:.8;overflow:auto"><h4>Materials</h4><div id="mats"></div></div>
 <div class="in" style="flex:1.2;overflow:auto"><h4>Presets / Generators</h4><div id="pre" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></footer>
 <div id="split-left" class="splitter" title="Drag to resize Scene panel"></div><div id="split-right" class="splitter" title="Drag to resize Properties panel"></div><div id="split-bottom" class="splitter" title="Drag to resize bottom workspace"></div></div>

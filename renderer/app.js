@@ -100,7 +100,7 @@ function modelLoadingManager(src){
  const addFile=f=>{const key=path.basename(f).toLowerCase();let a=index.get(key);if(!a)index.set(key,a=[]);a.push(f)};
  const scan=(dir,depth=0)=>{if(depth>6||visited>50000)return;let entries;try{entries=fs.readdirSync(dir,{withFileTypes:true})}catch(e){return}
   entries.sort((a,b)=>a.name.localeCompare(b.name));
-  entries.filter(e=>e.isFile()&&/\\.(png|jpe?g|bmp|tif|tiff|webp)$/i.test(e.name)).forEach(e=>{visited++;addFile(path.join(dir,e.name))});
+  entries.filter(e=>e.isFile()&&/\.(png|jpe?g|bmp|tif|tiff|webp)$/i.test(e.name)).forEach(e=>{visited++;addFile(path.join(dir,e.name))});
   entries.filter(e=>e.isDirectory()&&!e.name.startsWith('.')&&!['node_modules','$RECYCLE.BIN','System Volume Information'].includes(e.name)).forEach(e=>scan(path.join(dir,e.name),depth+1));
  };
  scan(root);

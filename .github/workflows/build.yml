@@ -17,10 +17,10 @@ jobs:
           node-version: 20
       - name: Install dependencies and prepare renderer runtime
         run: npm install
-      - name: Verify bundled Three.js renderer modules
+      - name: Verify bundled Three.js renderer modules and API compatibility
         shell: pwsh
         run: |
-          node -e "const fs=require('fs'); const path=require('path'); const root=path.resolve('renderer/vendor/three'); const files=['build/three.module.js','examples/jsm/controls/OrbitControls.js','examples/jsm/controls/TransformControls.js','examples/jsm/loaders/OBJLoader.js','examples/jsm/loaders/FBXLoader.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js']; const missing=files.filter(f=>!fs.existsSync(path.join(root,f))); if(missing.length){console.error('Missing renderer-vendored Three.js files:',missing.join(', '));process.exit(1)} console.log('Verified local renderer runtime:',root);"
+          node -e "const fs=require('fs'); const path=require('path'); const version=require('./node_modules/three/package.json').version; if(version!=='0.169.0'){throw new Error('Expected Three.js 0.169.0, got '+version)} const root=path.resolve('renderer/vendor/three'); const files=['build/three.module.js','examples/jsm/controls/OrbitControls.js','examples/jsm/controls/TransformControls.js','examples/jsm/loaders/OBJLoader.js','examples/jsm/loaders/FBXLoader.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js']; const missing=files.filter(f=>!fs.existsSync(path.join(root,f))); if(missing.length){console.error('Missing renderer-vendored Three.js files:',missing.join(', '));process.exit(1)} const tc=fs.readFileSync(path.join(root,'examples/jsm/controls/TransformControls.js'),'utf8'); if(!/getHelper\\s*\\(\\s*\\)\\s*\\{/.test(tc)){throw new Error('TransformControls.getHelper() is missing; renderer/app.js requires the Three.js r169 API')} console.log('Verified Three.js '+version+', TransformControls.getHelper(), and all local renderer modules.');"
       - name: Build portable EXE
         run: npm run dist
       - name: Verify EXE artifact

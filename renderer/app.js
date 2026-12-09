@@ -82,11 +82,11 @@ function facesUpdate(){const m=FS.m;if(FS.ov){FS.ov.parent&&FS.ov.parent.remove(
 function pickFace(h,add){if(FS.m!==h.object){FS.set.clear();facesUpdate();FS.m=h.object}if(!add)FS.set.clear();const f=h.faceIndex;FS.set.has(f)?FS.set.delete(f):FS.set.add(f);facesUpdate()}
 // ---- toolbar
 const top=$('#top'),B=(id,i,t,l='')=>`<button id="${id}" title="${t}">${ic(i)}${l}</button>`;
-top.innerHTML=B('open','open','Open model (.obj .fbx .glb .gltf .blend)','Open')+B('save','save','Save project')+B('load','load','Load project')+'<span style="width:10px"></span>';
+top.innerHTML=B('open','open','Open model (.obj .fbx .glb .gltf .blend)','Open')+B('save','save','Save project')+B('load','load','Load project')+B('project-home','grp','Back to Projects')+'<span style="width:10px"></span>';
 [['select','Select (Q)','select'],['translate','Move (W)','translate'],['rotate','Rotate (E)','rotate'],['scale','Scale (R)','scale'],['face','Face select (V)','face'],['paint','Paint (B)','paint']].forEach(([m,t,i])=>{
  const b=document.createElement('button');b.dataset.m=m;b.title=t;b.innerHTML=ic(i);b.onclick=()=>setMode(m);top.appendChild(b)});
 top.insertAdjacentHTML('beforeend','<span class="sp"></span>'+B('uvb','uv','2D texture view (U)')+B('undo','undo','Undo (Ctrl+Z)')+B('redo','redo','Redo (Ctrl+Y)')+B('del','del','Delete')+B('exp2','export','Export for Unity (folder + zip)','Export Unity'));
-$('#open').onclick=()=>$('#of').click();$('#undo').onclick=undo;$('#redo').onclick=redo;$('#uvb').onclick=toggleUV;$('#del').onclick=del;
+$('#open').onclick=()=>$('#of').click();$('#project-home').onclick=()=>ipcRenderer.invoke('project:back-to-launcher');$('#undo').onclick=undo;$('#redo').onclick=redo;$('#uvb').onclick=toggleUV;$('#del').onclick=del;
 function del(){const items=sel.filter(o=>o.parent).map(o=>({o,parent:o.parent,index:o.parent.children.indexOf(o),model:models.find(x=>x.o===o)||null}));if(!items.length)return;items.forEach(x=>x.parent.remove(x.o));record({scene:true,kind:'delete',items});models=models.filter(x=>x.o.parent);sel=[];ui()}
 function frame(){if(!sel.length)return;const b=new T.Box3();sel.forEach(o=>b.expandByObject(o));const c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()||2;oc.target.copy(c);cam.position.copy(c).add(cam.position.clone().sub(oc.target).normalize().multiplyScalar(r*1.6))}
 const KM={q:'select',w:'translate',g:'translate',e:'rotate',r:'rotate',s:'scale',v:'face',b:'paint'};
@@ -126,11 +126,29 @@ $('#of').onchange=async e=>{for(const f of e.target.files){if(f.path)await loadP
 ['dragleave','drop'].forEach(n=>vp.addEventListener(n,e=>{e.preventDefault();e.stopPropagation();vp.classList.remove('drop-active')}));
 vp.addEventListener('drop',async e=>{for(const f of e.dataTransfer.files){const p=f.path;if(p&&/\\.(obj|fbx|glb|gltf|blend)$/i.test(p))await loadPath(p)}});
 // ---- assets
-let adir=null;
-$('#odir').onclick=async()=>{const d=await ipcRenderer.invoke('pick-dir');if(d){adir=d;ls()}};
-function ls(){const box=$('#assets');box.innerHTML='';fs.readdirSync(adir).sort((a,b)=>a.localeCompare(b)).forEach(f=>{const e=path.extname(f).toLowerCase(),p=path.join(adir,f),mo=['.obj','.fbx','.glb','.gltf','.blend'].includes(e),im=['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff'].includes(e);if(!mo&&!im)return;
- const d=document.createElement('button');d.className='asset-card';const thumb=document.createElement('div');thumb.className='asset-thumb';if(im){const img=document.createElement('img');img.src=pathToFileURL(p).href;img.onerror=()=>{thumb.textContent='IMG'};thumb.appendChild(img)}else if(e==='.blend'){thumb.innerHTML='<span>BLEND</span><small>3D</small>'}else{const img=document.createElement('img');img.alt='3D preview';img.className='model-preview';img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.textContent='3D';thumb.appendChild(fallback)};thumb.appendChild(img);const badge=document.createElement('small');badge.textContent=e.replace('.','').toUpperCase();thumb.appendChild(badge);renderAssetPreview(p,img)}const name=document.createElement('span');name.className='asset-name';name.textContent=f;d.append(thumb,name);d.title=p;
- d.onclick=()=>mo?loadPath(p):loadImg(URL.createObjectURL(new Blob([fs.readFileSync(p)]))).then(i=>applyImg(i,$('#ch').value));box.appendChild(d)})}
+let adir=null,assetRoot=null,activeProject=null;
+function assetFiles(dir){try{return fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))}catch(e){return[]}}
+function ls(){
+ const box=$('#assets');box.innerHTML='';
+ const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:4px';
+ const crumb=document.createElement('span');crumb.style.cssText='color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1';crumb.textContent=assetRoot&&adir?path.relative(assetRoot,adir)||'Assets':'No project Assets folder';
+ const up=document.createElement('button');up.textContent='↑ Up';up.disabled=!adir||!assetRoot||path.resolve(adir)===path.resolve(assetRoot);up.onclick=()=>{if(up.disabled)return;const p=path.dirname(adir);if(p===assetRoot||p.startsWith(assetRoot+path.sep))adir=p;ls()};
+ const home=document.createElement('button');home.textContent='Assets';home.onclick=()=>{adir=assetRoot;ls()};bar.append(crumb,up,home);box.appendChild(bar);
+ if(!adir||!fs.existsSync(adir)){const e=document.createElement('div');e.style.cssText='grid-column:1/-1;color:var(--mu);padding:12px';e.textContent='Project Assets folder is unavailable.';box.appendChild(e);return}
+ const entries=assetFiles(adir);
+ if(!entries.length){const e=document.createElement('div');e.style.cssText='grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--mu)';e.innerHTML='<div style="font-size:22px;margin-bottom:6px">▱</div><b>This folder is empty</b><div style="margin-top:4px">Add models, textures or other resources to this folder.</div>';box.appendChild(e);return}
+ entries.forEach(entry=>{
+  const p=path.join(adir,entry.name),ext=path.extname(entry.name).toLowerCase();
+  if(entry.isDirectory()){const count=assetFiles(p).length,d=document.createElement('button');d.className='asset-card';const thumb=document.createElement('div');thumb.className='asset-thumb';thumb.innerHTML='<span style="font-size:28px">▰</span><small>FOLDER</small>';const name=document.createElement('span');name.className='asset-name';name.textContent=entry.name;const meta=document.createElement('small');meta.style.color='var(--mu)';meta.textContent=count?count+' item(s)':'Empty folder';d.append(thumb,name,meta);d.title=p;d.onclick=()=>{adir=p;ls()};box.appendChild(d);return}
+  const mo=['.obj','.fbx','.glb','.gltf','.blend'].includes(ext),im=['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff'].includes(ext);if(!mo&&!im)return;
+  const d=document.createElement('button');d.className='asset-card';const thumb=document.createElement('div');thumb.className='asset-thumb';
+  if(im){const img=document.createElement('img');img.src=pathToFileURL(p).href;img.onerror=()=>{thumb.textContent='IMG'};thumb.appendChild(img)}
+  else if(ext==='.blend'){thumb.innerHTML='<span>BLEND</span><small>3D</small>'}
+  else{const img=document.createElement('img');img.alt='3D preview';img.className='model-preview';img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.textContent='3D';thumb.appendChild(fallback)};thumb.appendChild(img);const badge=document.createElement('small');badge.textContent=ext.slice(1).toUpperCase();thumb.appendChild(badge);renderAssetPreview(p,img)}
+  const name=document.createElement('span');name.className='asset-name';name.textContent=entry.name;d.append(thumb,name);d.title=p;d.onclick=()=>mo?loadPath(p):loadImg(URL.createObjectURL(new Blob([fs.readFileSync(p)]))).then(i=>applyImg(i,$('#ch').value));box.appendChild(d);
+ });
+}
+$('#odir').onclick=async()=>{if(activeProject){adir=assetRoot;ls();return}const d=await ipcRenderer.invoke('pick-dir');if(d){adir=d;assetRoot=d;ls()}};
 const assetPreviewCache=new Map();let previewRenderer=null,previewQueue=Promise.resolve(),previewCount=0;
 function renderAssetPreview(p,img){if(assetPreviewCache.has(p)){img.src=assetPreviewCache.get(p);return}if(previewCount++>32)return;previewQueue=previewQueue.then(async()=>{try{const ext=path.extname(p).toLowerCase();if(ext==='.blend')return;const buf=fs.readFileSync(p),ab=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),manager=new T.LoadingManager(),resourcePath=pathToFileURL(path.dirname(p)+path.sep).href;let o;
  if(ext==='.obj')o=new OBJLoader(manager).parse(buf.toString());else if(ext==='.fbx')o=new FBXLoader(manager).parse(ab,resourcePath);else if(ext==='.gltf'||ext==='.glb')o=await new Promise((ok,no)=>new GLTFLoader(manager).parse(ext==='.gltf'?buf.toString():ab,resourcePath,g=>ok(g.scene),no));else return;
@@ -192,21 +210,27 @@ const GEN={Noise:()=>{const c=document.createElement('canvas');c.width=c.height=
  Gradient:()=>{const o=mk(),g=o.getContext('2d'),gr=g.createLinearGradient(0,0,0,S);gr.addColorStop(0,'#000');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,S,S);return o}};
 Object.keys(GEN).forEach(n=>card(n+' → channel','linear-gradient(90deg,#222,#ddd)',()=>applyImg(GEN[n](),ch_())));
 // ---- project
-$('#save').onclick=async()=>{const p=await ipcRenderer.invoke('save-file');if(!p)return;
+const saveProjectTo=async p=>{
  const prj={models:models.map(x=>({path:x.path||null,def:!!x.def,p:x.o.position.toArray(),r:x.o.rotation.toArray().slice(0,3),s:x.o.scale.toArray()})),meshes:{}};
  prj.names=meshes(world).map(m=>m.name);meshes(world).forEach((m,i)=>{(m.userData.Ls||[]).forEach((L,s)=>{if(L)(prj.meshes[i]=prj.meshes[i]||{})[s]=L.layers.map(l=>({n:l.name,op:l.op,bl:l.bl,vis:l.vis,c:Object.fromEntries(CH.map(k=>[k,l.c[k].toDataURL()])),mask:l.mask&&l.mask.toDataURL()}))})});
- fs.writeFileSync(p,JSON.stringify(prj))};
-$('#load').onclick=async()=>{const p=await ipcRenderer.invoke('open-file');if(!p)return;const prj=JSON.parse(fs.readFileSync(p,'utf8'));
+ fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(prj));
+};
+$('#save').onclick=async()=>{const p=activeProject?.scenePath||await ipcRenderer.invoke('save-file');if(!p)return;await saveProjectTo(p);if(activeProject)await ipcRenderer.invoke('project:capture-preview')};
+const loadProjectFrom=async p=>{const prj=JSON.parse(fs.readFileSync(p,'utf8'));
  world.clear();models=[];sel=[];FS.m=null;FS.set.clear();FS.ov=null;FS.path=null;
- for(const x of prj.models){if(x.def)addDefault();else await loadPath(x.path);const o=models[models.length-1]?.o;if(o){o.position.fromArray(x.p);o.rotation.set(...x.r);o.scale.fromArray(x.s)}}
- const ms=meshes(world),ix=Object.keys(prj.meshes);
+ for(const x of prj.models||[]){if(x.def)addDefault();else if(x.path)await loadPath(x.path);const o=models[models.length-1]?.o;if(o){o.position.fromArray(x.p||[0,0,0]);o.rotation.set(...(x.r||[0,0,0]));o.scale.fromArray(x.s||[1,1,1])}}
+ const ms=meshes(world),ix=Object.keys(prj.meshes||{});
  ms.forEach((x,i)=>prj.names&&prj.names[i]&&(x.name=prj.names[i]));
  for(const i of ix){const m=ms[i];if(!m)continue;let P=prj.meshes[i];if(Array.isArray(P))P={0:P};
   for(const s of Object.keys(P)){const L=ensure(m,+s);if(!L)continue;L.layers=[];
    for(const d of P[s]){const l=newLayer(d.n);l.op=d.op;l.bl=d.bl;l.vis=d.vis;
     for(const k of CH){if(d.c[k])l.c[k].getContext('2d').drawImage(await loadImg(d.c[k]),0,0);else if(!L.layers.length){const g=l.c[k].getContext('2d');g.fillStyle=BASE[k];g.fillRect(0,0,S,S)}}
     if(d.mask){l.mask=mk();l.mask.getContext('2d').clearRect(0,0,S,S);l.mask.getContext('2d').drawImage(await loadImg(d.mask),0,0)}L.layers.push(l)}
-   L.a=0;compose(m)}}ui()};
+   L.a=0;compose(m)}}
+ ui()};
+$('#load').onclick=async()=>{const p=await ipcRenderer.invoke('open-file');if(p)await loadProjectFrom(p)};
+window.addEventListener('beforeunload',()=>{if(activeProject)try{const p=activeProject.scenePath;const prj={models:models.map(x=>({path:x.path||null,def:!!x.def,p:x.o.position.toArray(),r:x.o.rotation.toArray().slice(0,3),s:x.o.scale.toArray()})),meshes:{}};prj.names=meshes(world).map(m=>m.name);meshes(world).forEach((m,i)=>{(m.userData.Ls||[]).forEach((L,s)=>{if(L)(prj.meshes[i]=prj.meshes[i]||{})[s]=L.layers.map(l=>({n:l.name,op:l.op,bl:l.bl,vis:l.vis,c:Object.fromEntries(CH.map(k=>[k,l.c[k].toDataURL()])),mask:l.mask&&l.mask.toDataURL()}))})});fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(prj))}catch(e){console.error('Project autosave failed',e)}});
+ipcRenderer.invoke('project:get-active').then(async p=>{if(!p)return;activeProject=p;assetRoot=p.assetsPath||path.join(p.path,'Assets');adir=assetRoot;ls();if(fs.existsSync(p.scenePath))await loadProjectFrom(p.scenePath)}).catch(e=>console.error('Project startup failed',e));
 // ---- lighting / theme
 const L_=(id,fn)=>$('#'+id).oninput=e=>fn(+e.target.value);
 const eachMat=f=>meshes(world).forEach(m=>(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x&&x.isMeshStandardMaterial&&f(x)));

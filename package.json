@@ -1,7 +1,7 @@
 {
-  "name": "texture-studio",
+  "name": "vexora",
   "version": "0.4.1",
-  "description": "3D texture painting studio",
+  "description": "VEXORA — 3D texture and material authoring",
   "main": "main.js",
   "author": "you",
   "scripts": {
@@ -17,8 +17,8 @@
     "electron-builder": "24.13.3"
   },
   "build": {
-    "appId": "com.texturestudio.app",
-    "productName": "TextureStudio",
+    "appId": "com.vexora.app",
+    "productName": "VEXORA",
     "files": [
       "main.js",
       "renderer/**",
@@ -26,7 +26,7 @@
     ],
     "win": {
       "target": "portable",
-      "artifactName": "TextureStudio.exe"
+      "artifactName": "VEXORA.exe"
     },
     "extraMetadata": {
       "main": "main.js"

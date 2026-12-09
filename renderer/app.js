@@ -183,7 +183,7 @@ L_('ang',v=>{const a=v*Math.PI/180;sun.position.set(Math.cos(a)*8,8,Math.sin(a)*
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.th;sc.background=new T.Color({dark:0x1d1f23,gray:0x3a3c40,light:0xcfd2d8}[b.dataset.th])});
 // ---- Unity export
 $('#exp2').onclick=async()=>{const ms=meshes(world).flatMap((m,mi)=>(m.userData.Ls||[]).map((L,s)=>L&&{m,L,s,mi}).filter(Boolean));if(!ms.length)return alert('Paint or apply a material first');
- const dir=await ipcRenderer.invoke('pick-dir');if(!dir)return;const out=path.join(dir,'TextureStudio_Export');fs.mkdirSync(out,{recursive:true});const z=new JSZip(),meta=[];
+ const dir=await ipcRenderer.invoke('pick-dir');if(!dir)return;const out=path.join(dir,'VEXORA_Export');fs.mkdirSync(out,{recursive:true});const z=new JSZip(),meta=[];
  const put=(n,c)=>{const b=Buffer.from(c.toDataURL('image/png').split(',')[1],'base64');fs.writeFileSync(path.join(out,n),b);z.file(n,b)};
  ms.forEach(({m,L,s,mi})=>{const n=(m.name||'mesh').replace(/[^\w-]/g,'_')+'_'+mi+(s?'s'+s:''),f=L.fin;
   put(n+'_BaseMap.png',f.albedo);put(n+'_Metallic.png',f.metal);put(n+'_Roughness.png',f.rough);put(n+'_Emission.png',f.emis);put(n+'_Normal.png',f.normal);put(n+'_Occlusion.png',f.ao);put(n+'_Height.png',f.height);
@@ -191,7 +191,7 @@ $('#exp2').onclick=async()=>{const ms=meshes(world).flatMap((m,mi)=>(m.userData.
   for(let k=0;k<o.data.length;k+=4){o.data[k]=a.data[k];o.data[k+3]=255-b.data[k+1]}g.putImageData(o,0,0);put(n+'_MetallicSmoothness.png',pk);
   meta.push({object:m.name,baseMap:n+'_BaseMap.png',metallicSmoothness:n+'_MetallicSmoothness.png',normalMap:n+'_Normal.png',emission:n+'_Emission.png',occlusion:n+'_Occlusion.png',height:n+'_Height.png',shader:'Universal Render Pipeline/Lit'})});
  const j=JSON.stringify(meta,null,2);fs.writeFileSync(path.join(out,'materials.json'),j);z.file('materials.json',j);
- fs.writeFileSync(path.join(dir,'TextureStudio_Export.zip'),await z.generateAsync({type:'nodebuffer'}));
+ fs.writeFileSync(path.join(dir,'VEXORA_Export.zip'),await z.generateAsync({type:'nodebuffer'}));
  alert('Exported folder + ZIP to '+dir+'\nUnity: Metallic Map = *_MetallicSmoothness (sRGB off), Normal = *_Normal (Texture Type: Normal map).')};
 const uvp=$('#uvp'),uc=$('#uvc'),ug=uc.getContext('2d'),D=520,V={z:1,ox:0,oy:0};let um='paint',us='vert',ut='move',cur=null,pan=null;
 const US={c:new Set(),km:null,drag:null,box:null,m:null};

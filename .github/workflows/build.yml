@@ -15,18 +15,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - name: Verify Three.js runtime modules
+          cache: npm
+      - name: Install dependencies and prepare renderer runtime
+        run: npm install
+      - name: Verify bundled Three.js renderer modules
         shell: pwsh
         run: |
-          node -e "const fs=require('fs'); const path=require('path'); const entry=require.resolve('three'); const root=path.resolve(path.dirname(entry),'..'); const files=['build/three.module.js','examples/jsm/controls/OrbitControls.js','examples/jsm/controls/TransformControls.js','examples/jsm/loaders/OBJLoader.js','examples/jsm/loaders/FBXLoader.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js']; const missing=files.filter(f=>!fs.existsSync(path.join(root,f))); if(missing.length){console.error('Missing Three.js files:',missing.join(', '));process.exit(1)} console.log('Three.js entry:',entry); console.log('Three.js root:',root); console.log('All required Three.js runtime modules are present.')"
-      - run: npm run dist
-
+          node -e "const fs=require('fs'); const path=require('path'); const root=path.resolve('renderer/vendor/three'); const files=['build/three.module.js','examples/jsm/controls/OrbitControls.js','examples/jsm/controls/TransformControls.js','examples/jsm/loaders/OBJLoader.js','examples/jsm/loaders/FBXLoader.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js']; const missing=files.filter(f=>!fs.existsSync(path.join(root,f))); if(missing.length){console.error('Missing renderer-vendored Three.js files:',missing.join(', '));process.exit(1)} console.log('Verified local renderer runtime:',root);"
+      - name: Build portable EXE
+        run: npm run dist
+      - name: Verify EXE artifact
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/VEXORA.exe")) { throw "dist/VEXORA.exe was not created" }
+          Get-Item "dist/VEXORA.exe" | Format-List Name,Length,LastWriteTime
       - uses: actions/upload-artifact@v4
         with:
           name: VEXORA-exe
           path: dist/VEXORA.exe
-
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:

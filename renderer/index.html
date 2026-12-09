@@ -69,7 +69,7 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 <section id="panel-transform" hidden><div class="in"><h4>Transform</h4><p style="color:var(--mu)">G Move · R Rotate · S Scale</p><div class="row"><label>Position X</label><input id="tx" type="number" step=".1"></div><div class="row"><label>Y</label><input id="ty" type="number" step=".1"></div><div class="row"><label>Z</label><input id="tz" type="number" step=".1"></div><div class="row"><button id="transform-apply">Apply position</button><button id="frame">Frame</button></div></div></section>
 </aside>
 <footer id="B" class="pn"><div class="in" style="flex:1;overflow:auto"><h4>Assets Explorer</h4><div class="row"><button id="odir">Open folder</button></div><div id="assets" class="asset-grid"></div></div>
-<div class="in" style="flex:.8;overflow:auto"><h4>Materials</h4><div id="mats"></div></div>
+<div class="in" style="flex:.8;overflow:auto"><div class="row" style="justify-content:space-between"><h4 style="margin:0">Library</h4><div><button id="lib-mats" class="on">Materials</button><button id="lib-decals">Decals</button></div></div><div id="mats"></div><div id="decals" class="asset-grid" hidden></div></div>
 <div class="in" style="flex:1.2;overflow:auto"><h4>Presets / Generators</h4><div id="pre" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></footer>
 <div id="split-left" class="splitter" title="Drag to resize Scene panel"></div><div id="split-right" class="splitter" title="Drag to resize Properties panel"></div><div id="split-bottom" class="splitter" title="Drag to resize bottom workspace"></div></div>
 <input type="file" id="of" accept=".obj,.fbx,.glb,.gltf,.blend" multiple hidden>

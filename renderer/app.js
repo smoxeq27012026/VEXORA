@@ -5,7 +5,7 @@ import{OBJLoader}from 'three/addons/loaders/OBJLoader.js';
 import{FBXLoader}from 'three/addons/loaders/FBXLoader.js';
 import{GLTFLoader}from 'three/addons/loaders/GLTFLoader.js';
 import{RoomEnvironment}from 'three/addons/environments/RoomEnvironment.js';
-const fs=require('fs'),path=require('path'),{ipcRenderer,webUtils}=require('electron'),JSZip=require('jszip');
+const fs=require('fs'),path=require('path'),{ipcRenderer}=require('electron'),JSZip=require('jszip');
 const $=s=>document.querySelector(s),S=1024;
 const IC={open:'M3 7h6l2 2h10v10H3z',select:'M5 3l14 8-6 2-2 6z',translate:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',rotate:'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5',scale:'M4 20h16M4 20V4M4 20L20 4M14 4h6v6',paint:'M18 3l3 3-9 9-4 1 1-4zM5 19c2 0 3-1 3-3',face:'M4 4h16v16H4zM4 4l16 16',export:'M12 3v12M7 10l5 5 5-5M4 21h16',del:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',mesh:'M12 3l8 4v10l-8 4-8-4V7z',grp:'M3 7h6l2 2h10v10H3z',img:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',save:'M5 3h12l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7',load:'M12 15V3M7 8l5-5 5 5M4 21h16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',uv:'M4 4h16v16H4zM4 12h16M12 4v16'};
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
@@ -104,11 +104,11 @@ function blendToGlb(p){const{execFileSync}=require('child_process'),out=path.joi
  execFileSync(exe,['-b',p,'--python-expr',`import bpy;bpy.ops.export_scene.gltf(filepath=r'${out}',export_format='GLB')`],{timeout:180000});return out}
 async function loadPath(p){try{const n=path.basename(p);if(/\.blend$/i.test(n)){const g=blendToGlb(p);return await loadBuf(n+'.glb',fs.readFileSync(g),p)}return await loadBuf(n,fs.readFileSync(p),p)}
  catch(e){alert('Load error: '+e.message+(/blend/i.test(p)?'\n(.blend needs Blender installed)':''))}}
-$('#of').onchange=async e=>{for(const f of e.target.files){const p=webUtils.getPathForFile(f);if(p)await loadPath(p)}e.target.value=''};
+$('#of').onchange=async e=>{for(const f of e.target.files){if(f.path)await loadPath(f.path)}e.target.value=''};
 // VEXORA_DROP_HANDLERS: allow importing model files by dropping them into the viewport.
 ['dragenter','dragover'].forEach(n=>vp.addEventListener(n,e=>{e.preventDefault();e.stopPropagation();vp.classList.add('drop-active')}));
 ['dragleave','drop'].forEach(n=>vp.addEventListener(n,e=>{e.preventDefault();e.stopPropagation();vp.classList.remove('drop-active')}));
-vp.addEventListener('drop',async e=>{for(const f of e.dataTransfer.files){const p=webUtils.getPathForFile(f);if(p&&/\\.(obj|fbx|glb|gltf|blend)$/i.test(p))await loadPath(p)}});
+vp.addEventListener('drop',async e=>{for(const f of e.dataTransfer.files){const p=f.path;if(p&&/\\.(obj|fbx|glb|gltf|blend)$/i.test(p))await loadPath(p)}});
 // ---- assets
 let adir=null;
 $('#odir').onclick=async()=>{const d=await ipcRenderer.invoke('pick-dir');if(d){adir=d;ls()}};

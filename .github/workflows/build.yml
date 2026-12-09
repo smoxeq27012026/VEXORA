@@ -1,7 +1,7 @@
 name: Build EXE
 on:
   push:
-    branches: [main, fix/three-addon-packaging]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

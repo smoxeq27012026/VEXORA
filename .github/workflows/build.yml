@@ -1,7 +1,7 @@
 name: Build EXE
 on:
   push:
-    branches: [main]
+    branches: [main, fix/three-addon-packaging]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,9 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Verify Three.js runtime modules
+        run: |
+          node -e "const fs=require('fs'); const path=require('path'); const root=path.dirname(require.resolve('three/package.json')); const files=['build/three.module.js','examples/jsm/controls/OrbitControls.js','examples/jsm/controls/TransformControls.js','examples/jsm/loaders/OBJLoader.js','examples/jsm/loaders/FBXLoader.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js']; const missing=files.filter(f=>!fs.existsSync(path.join(root,f))); if(missing.length){console.error('Missing Three.js files:',missing.join(', '));process.exit(1)} console.log('All Three.js runtime modules are present.')"
       - run: npm run dist
 
       - uses: actions/upload-artifact@v4

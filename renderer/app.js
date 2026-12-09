@@ -94,11 +94,24 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='c
  if(e.ctrlKey&&k==='z')return e.shiftKey?redo():undo();if(e.ctrlKey&&k==='y')return redo();if(k==='f2'&&sel.length)return rename(sel[sel.length-1]);if(k==='u')toggleUV();if(KM[k])setMode(KM[k]);if(k==='f')frame();if(e.key==='Delete')del()});
 // ---- loading
 const fit=o=>{const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3()),m=Math.max(s.x,s.y,s.z)||1;o.scale.multiplyScalar(3/m);b.setFromObject(o);o.position.y-=b.min.y;meshes(o).forEach(x=>x.castShadow=x.receiveShadow=true)};
+function modelLoadingManager(src){
+ const manager=new T.LoadingManager();if(!src)return manager;
+ const root=path.dirname(src),index=new Map();let visited=0;
+ const addFile=f=>{const key=path.basename(f).toLowerCase();let a=index.get(key);if(!a)index.set(key,a=[]);a.push(f)};
+ const scan=(dir,depth=0)=>{if(depth>6||visited>50000)return;let entries;try{entries=fs.readdirSync(dir,{withFileTypes:true})}catch(e){return}
+  entries.sort((a,b)=>a.name.localeCompare(b.name));
+  entries.filter(e=>e.isFile()&&/\\.(png|jpe?g|bmp|tif|tiff|webp)$/i.test(e.name)).forEach(e=>{visited++;addFile(path.join(dir,e.name))});
+  entries.filter(e=>e.isDirectory()&&!e.name.startsWith('.')&&!['node_modules','$RECYCLE.BIN','System Volume Information'].includes(e.name)).forEach(e=>scan(path.join(dir,e.name),depth+1));
+ };
+ scan(root);
+ manager.setURLModifier(url=>{try{const u=new URL(url);if(u.protocol==='file:'){const p=fileURLToPath(u);if(fs.existsSync(p))return url;const hits=index.get(path.basename(p).toLowerCase());if(hits&&hits.length)return pathToFileURL(hits[0]).href}}catch(e){}return url});
+ return manager;
+}
 async function loadBuf(name,buf,src){models=models.filter(x=>{if(x.def)world.remove(x.o);return!x.def});
  const ext=name.split('.').pop().toLowerCase(),ab=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);let o;
- const resourcePath=src?pathToFileURL(path.dirname(src)+path.sep).href:'';
- if(ext==='obj')o=new OBJLoader().parse(buf.toString());else if(ext==='fbx')o=new FBXLoader().parse(ab,resourcePath);
- else o=await new Promise((ok,no)=>new GLTFLoader().parse(ext==='gltf'?buf.toString():ab,resourcePath,g=>ok(g.scene),no));
+ const resourcePath=src?pathToFileURL(path.dirname(src)+path.sep).href:'',manager=modelLoadingManager(src);
+ if(ext==='obj')o=new OBJLoader(manager).parse(buf.toString());else if(ext==='fbx')o=new FBXLoader(manager).parse(ab,resourcePath);
+ else o=await new Promise((ok,no)=>new GLTFLoader(manager).parse(ext==='gltf'?buf.toString():ab,resourcePath,g=>ok(g.scene),no));
  const importedMeshes=meshes(o);if(!importedMeshes.length)throw new Error('Файл не содержит отображаемых Mesh-объектов. Проверьте формат и экспорт модели.');
  if(ext==='fbx')importedMeshes.forEach(m=>{if(m.geometry&&!m.geometry.attributes.normal)m.geometry.computeVertexNormals();const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(mat=>{if(mat&&mat.isMaterial){mat.side=T.DoubleSide;mat.needsUpdate=true}});if(m.geometry){m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}});
  o.name=name;fit(o);world.add(o);models.push({o,path:src});ui();return o}

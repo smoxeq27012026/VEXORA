@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a reproducible problem in VEXORA
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check existing issues first. Do not include passwords, personal data, private models or confidential textures.
+  - type: input
+    id: version
+    attributes:
+      label: VEXORA version
+      placeholder: e.g. v1.0.XX
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: e.g. Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Startup / installation
+        - 3D viewport / navigation
+        - Model import
+        - Materials / textures
+        - Paint / brushes
+        - UV Editor
+        - Layers / masks
+        - Save / load / export
+        - UI / panels
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps that lead to the problem.
+      placeholder: |
+        1. Open VEXORA
+        2. Import a model
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Remove usernames, local paths and other personal information before attaching.
+    validations:
+      required: false

@@ -103,7 +103,7 @@ function modelLoadingManager(src){
   entries.filter(e=>e.isFile()&&/\.(png|jpe?g|bmp|tif|tiff|webp)$/i.test(e.name)).forEach(e=>{visited++;addFile(path.join(dir,e.name))});
   entries.filter(e=>e.isDirectory()&&!e.name.startsWith('.')&&!['node_modules','$RECYCLE.BIN','System Volume Information'].includes(e.name)).forEach(e=>scan(path.join(dir,e.name),depth+1));
  };
- scan(root);
+ const roots=[...new Set([root,adir].filter(Boolean))];roots.forEach(dir=>scan(dir));
  manager.setURLModifier(url=>{try{const u=new URL(url);if(u.protocol==='file:'){const p=fileURLToPath(u);if(fs.existsSync(p))return url;const hits=index.get(path.basename(p).toLowerCase());if(hits&&hits.length)return pathToFileURL(hits[0]).href}}catch(e){}return url});
  return manager;
 }

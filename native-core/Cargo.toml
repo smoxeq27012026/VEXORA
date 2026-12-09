@@ -1,0 +1,18 @@
+[package]
+name = "vexora-native-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Native geometry and asset-processing core for VEXORA"
+
+[lib]
+name = "vexora_native_core"
+path = "src/lib.rs"
+
+[dependencies]
+glam = { version = "0.29", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"

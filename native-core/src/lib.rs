@@ -69,7 +69,10 @@ mod tests {
     #[test]
     fn translation_transform_round_trips() {
         let transform = Transform::from_translation(Vec3::new(1.0, 2.0, 3.0));
-        assert_eq!(transform.matrix().w_axis.truncate(), Vec3::new(1.0, 2.0, 3.0));
+        assert_eq!(
+            transform.matrix().w_axis.truncate(),
+            Vec3::new(1.0, 2.0, 3.0)
+        );
     }
 
     #[test]

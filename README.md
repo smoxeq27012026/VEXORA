@@ -8,7 +8,7 @@
 
 Создавайте и редактируйте 3D-сцены, настраивайте материалы, рисуйте по моделям и UV-развёрткам, а затем экспортируйте результат для дальнейшей работы.
 
-[Скачать VEXORA](https://github.com/smoxeq27012026/VEXORA/releases/latest) · [Документация RU](docs/README.ru.md) · [Documentation EN](docs/README.en.md) · [Сообщить об ошибке](https://github.com/smoxeq27012026/VEXORA/issues)
+[English overview](README.en.md) · [Скачать VEXORA](https://github.com/smoxeq27012026/VEXORA/releases/latest) · [Документация RU](docs/README.ru.md) · [Documentation EN](docs/README.en.md) · [Сообщить об ошибке](https://github.com/smoxeq27012026/VEXORA/issues)
 
 [![Build EXE](https://github.com/smoxeq27012026/VEXORA/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/smoxeq27012026/VEXORA/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/smoxeq27012026/VEXORA?display_name=tag)](https://github.com/smoxeq27012026/VEXORA/releases/latest)

@@ -6,7 +6,9 @@
   "author": "you",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable --publish never"
+    "postinstall": "node scripts/copy-three.js",
+    "prepare:renderer": "node scripts/copy-three.js",
+    "dist": "npm run prepare:renderer && electron-builder --win portable --publish never"
   },
   "dependencies": {
     "three": "0.168.0",
@@ -22,6 +24,7 @@
     "files": [
       "main.js",
       "renderer/**",
+      "scripts/**",
       "package.json",
       "node_modules/three/**/*",
       "node_modules/jszip/**/*"

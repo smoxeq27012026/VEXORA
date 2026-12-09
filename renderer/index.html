@@ -1,0 +1,65 @@
+<!DOCTYPE html><html data-theme="dark"><head><meta charset="utf-8"><title>Texture Studio</title>
+<style>
+:root{--bg:#1b1c20;--p1:#25272c;--p2:#2e3036;--p3:#383b42;--tx:#d9dbe0;--mu:#8a8f99;--ac:#4f8cff;--sh:0 4px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.05)}
+[data-theme=gray]{--bg:#3a3c40;--p1:#45474c;--p2:#505359;--p3:#5c6066;--tx:#eceef2;--mu:#b0b4bc;--ac:#f0a030}
+[data-theme=light]{--bg:#cfd2d8;--p1:#e4e6ea;--p2:#f1f2f5;--p3:#fff;--tx:#1c1e22;--mu:#666b75;--ac:#2f6df0;--sh:0 4px 14px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:12px system-ui,sans-serif;overflow:hidden}
+#app{display:grid;height:100vh;grid:"top top top" 44px "L vp R" 1fr "B B B" 150px/230px 1fr 270px;gap:8px;padding:8px}
+.pn{background:var(--p1);border-radius:12px;box-shadow:var(--sh);padding:8px;overflow:auto}
+.in{background:var(--p2);border-radius:8px;padding:8px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.12)}
+h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+#top{grid-area:top;display:flex;gap:6px;align-items:center}#L{grid-area:L}#R{grid-area:R}#B{grid-area:B;display:flex;gap:8px}
+#vp{grid-area:vp;border-radius:12px;overflow:hidden;box-shadow:var(--sh);position:relative}#vp canvas{display:block}
+button,.btn{background:var(--p2);color:var(--tx);border:0;border-radius:8px;height:30px;min-width:30px;padding:0 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.15)}
+button:hover{background:var(--p3)}button.on{background:var(--ac);color:#fff}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:6px;margin:4px 0}.row label{width:70px;color:var(--mu)}.row input[type=range]{flex:1}
+select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-radius:6px;padding:4px;flex:1;min-width:0}
+.t{padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}.t:hover{background:var(--p3)}.t.s{background:var(--ac);color:#fff}
+.sp{flex:1}.card{background:var(--p2);border-radius:8px;padding:8px;min-width:120px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(128,128,128,.15)}
+#uvp{position:absolute;right:10px;bottom:10px;z-index:5;width:540px;background:var(--p1);border-radius:12px;box-shadow:var(--sh);padding:6px}#uvc{width:520px;height:520px;border-radius:8px;cursor:crosshair}input[type=number]{width:62px;background:var(--p3);color:var(--tx);border:0;border-radius:6px;padding:4px}
+</style></head><body><div id="app">
+<header id="top" class="pn" style="display:flex"></header>
+<aside id="L" class="pn"><div class="in"><h4>Scene</h4><div id="tree"></div></div></aside>
+<main id="vp"><div id="uvp" hidden>
+<div class="row"><button data-um="paint" class="on">Paint</button><button data-um="edit">UV Edit</button><span class="sp"></span><button id="uvx" title="Close">&#10005;</button></div>
+<div class="row" id="rp"><input type="color" id="uc_col" value="#c0392b"><label style="width:auto">Size</label><input type="range" id="uc_size" min="2" max="150" value="30"><label style="width:auto">Angle</label><input type="range" id="uc_ang" min="0" max="360" value="0"></div>
+<div class="row" id="re" style="display:none;flex-wrap:wrap"><button data-us="vert" class="on">Vertex</button><button data-us="face">Face</button><button data-ut="move" class="on">Move</button><button data-ut="rot">Rotate</button><button data-ut="scl">Scale</button>
+<button id="uall">All</button><button id="ulink">Linked</button><button id="udet">Detach</button><button id="ufit">Fit 0-1</button><label style="width:auto"><input type="checkbox" id="ustk" checked> Sticky</label></div>
+<div class="row" id="rn" style="display:none;flex-wrap:wrap"><label style="width:auto">U</label><input type="number" id="un" step=".01"><label style="width:auto">V</label><input type="number" id="vn" step=".01"><label style="width:auto">Scale</label><input type="number" id="sn" step=".1" value="1"><button id="sap">Apply</button><label style="width:auto">Rot&deg;</label><input type="number" id="rn_" step="5" value="0"><button id="rap">Apply</button></div>
+<canvas id="uvc" width="520" height="520"></canvas></div></main>
+<aside id="R" class="pn">
+<div class="in"><h4>Layers</h4><div class="row" style="display:none"><label>Slot</label><select id="slot"></select></div><div id="layers"></div>
+<div class="row"><button id="ladd">+ Layer</button><button id="lmask">+ Mask</button><button id="ldel">Delete</button></div>
+<div class="row"><label>Opacity</label><input type="range" id="lop" min="0" max="1" step=".05" value="1"></div>
+<div class="row"><label>Blend</label><select id="lbl"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option></select></div></div>
+<div class="in"><h4>Paint</h4>
+<div class="row"><label>Channel</label><select id="ch"><option value="albedo">Albedo</option><option value="metal">Metallic</option><option value="rough">Roughness</option><option value="emis">Emission</option><option value="ao">Ambient Occlusion</option><option value="height">Height</option><option value="normal">Normal</option><option value="mask">Layer mask</option></select></div>
+<div class="row"><label>Color</label><input type="color" id="col" value="#c0392b"></div>
+<div class="row"><label>Value</label><input type="range" id="val" min="0" max="1" step=".01" value="1"></div>
+<div class="row"><label>Size</label><input type="range" id="size" min="2" max="150" value="30"></div>
+<div class="row"><label>Hardness</label><input type="range" id="hard" min="0" max=".95" step=".05" value=".5"></div>
+<div class="row"><label>Opacity</label><input type="range" id="alpha" min=".05" max="1" step=".05" value="1"></div>
+<div class="row"><label>Shape</label><select id="shape"><option value="rd">Round</option><option value="sq">Square</option></select></div>
+<div class="row"><label>Angle</label><input type="range" id="ang2" min="0" max="360" value="0"></div>
+<div class="row"><label>Aspect</label><input type="range" id="asp" min=".1" max="1" step=".05" value="1"></div>
+<div class="row"><label>Mirror</label><select id="mir"><option value="none">Off</option><option value="uvx">UV X</option><option value="uvy">UV Y</option><option value="uvxy">UV X+Y</option></select></div>
+<div class="row"><label style="width:auto"><input type="checkbox" id="m3"> Mirror object X (3D)</label></div>
+<div class="row"><label><input type="checkbox" id="erase"> Erase</label><label style="width:auto"><input type="checkbox" id="lim" checked> Only selected faces</label></div>
+<div class="row"><button id="fill">Fill faces</button><button id="imp">Import image</button><input type="file" id="impf" accept="image/*" hidden></div>
+<div class="row" style="color:var(--mu)">Mask: value &lt; 0.5 hides, &ge; 0.5 reveals</div></div>
+<div class="in"><h4>Material</h4><div class="row"><label>Height</label><input type="range" id="bump" min="0" max="5" step=".1" value="1"></div><div class="row"><label>AO</label><input type="range" id="aoi" min="0" max="2" step=".05" value="1"></div></div><div class="in"><h4>Lighting</h4>
+<div class="row"><label>Sun</label><input type="range" id="sun" min="0" max="6" step=".1" value="2.5"></div>
+<div class="row"><label>Sun angle</label><input type="range" id="ang" min="0" max="360" value="40"></div>
+<div class="row"><label>Ambient</label><input type="range" id="amb" min="0" max="2" step=".05" value=".6"></div>
+<div class="row"><label>Reflect</label><input type="range" id="env" min="0" max="3" step=".05" value="1"></div>
+<div class="row"><label>Exposure</label><input type="range" id="exp" min=".2" max="3" step=".05" value="1"></div></div>
+<div class="in"><h4>Theme</h4><div class="row"><button data-th="dark">Dark</button><button data-th="gray">Gray</button><button data-th="light">Light</button></div></div>
+</aside>
+<footer id="B" class="pn"><div class="in" style="flex:1;overflow:auto"><h4>Assets Explorer</h4><div class="row"><button id="odir">Open folder</button></div><div id="assets"></div></div>
+<div class="in" style="flex:.8;overflow:auto"><h4>Materials</h4><div id="mats"></div></div>
+<div class="in" style="flex:1.2;overflow:auto"><h4>Presets / Generators</h4><div id="pre" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></footer>
+</div>
+<input type="file" id="of" accept=".obj,.fbx,.glb,.gltf,.blend" multiple hidden>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script></body></html>

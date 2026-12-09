@@ -62,4 +62,12 @@ select,input[type=text]{background:var(--p3);color:var(--tx);border:0;border-rad
 </div>
 <input type="file" id="of" accept=".obj,.fbx,.glb,.gltf,.blend" multiple hidden>
 <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<div id="startup-error" hidden style="position:fixed;z-index:9999;inset:12px 12px auto 12px;padding:14px 18px;background:#401f24;color:#fff;border:1px solid #d45b67;border-radius:10px;font:13px system-ui;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
+<script>
+(()=>{const box=document.getElementById('startup-error');function show(title,detail){box.hidden=false;box.textContent='VEXORA: '+title+'\\n'+String(detail||'Нет подробностей')+'\\n\\nОткройте DevTools клавишами Ctrl+Shift+I и сохраните сообщения Console.'}
+window.addEventListener('error',e=>show('ошибка JavaScript или загрузки модуля',e.message||e.filename||'Не удалось загрузить app.js'));
+window.addEventListener('unhandledrejection',e=>show('необработанная ошибка',e.reason&&e.reason.stack||e.reason));
+setTimeout(()=>{if(!window.__vexoraStarted)show('редактор не запустился','Модуль renderer/app.js не завершил инициализацию. Проверьте ошибки выше или в Console.');},7000);
+})();
+</script>
 <script type="module" src="app.js"></script></body></html>

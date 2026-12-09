@@ -22,7 +22,9 @@
     "files": [
       "main.js",
       "renderer/**",
-      "package.json"
+      "package.json",
+      "node_modules/three/**/*",
+      "node_modules/jszip/**/*"
     ],
     "win": {
       "target": "portable",

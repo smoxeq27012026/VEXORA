@@ -266,3 +266,4 @@ uc.addEventListener('pointerleave',()=>cur=null);
 uc.addEventListener('wheel',e=>{e.preventDefault();V.z=Math.min(8,Math.max(.25,V.z*(e.deltaY<0?1.15:.87)))},{passive:false});uc.oncontextmenu=e=>e.preventDefault();setUM();
 setMode('select');resize();
 (function loop(){requestAnimationFrame(loop);oc.update();boxes.forEach(b=>b.update());R.render(sc,cam);drawUV()})();
+window.__vexoraStarted=true;

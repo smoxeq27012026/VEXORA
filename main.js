@@ -1,29 +1,66 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const PROJECT_FILE = 'Project.vexora';
-let launcherWindow = null, editorWindow = null, activeProject = null;
-function writeLog(message){try{const dir=path.join(app.getPath('userData'),'logs');fs.mkdirSync(dir,{recursive:true});fs.appendFileSync(path.join(dir,'vexora.log'),new Date().toISOString()+' '+message+'\n')}catch(_){}}
-function settingsPath(){return path.join(app.getPath('userData'),'project-hub.json')}
-function readSettings(){try{return JSON.parse(fs.readFileSync(settingsPath(),'utf8'))}catch(_){return{projectRoot:'',recentProjects:[]}}}
-function writeSettings(s){fs.mkdirSync(path.dirname(settingsPath()),{recursive:true});fs.writeFileSync(settingsPath(),JSON.stringify(s,null,2))}
-function safeFolder(p){if(typeof p!=='string'||!p.trim())throw new Error('Project folder is missing.');const q=path.resolve(p);if(!fs.existsSync(q)||!fs.statSync(q).isDirectory())throw new Error('Project folder does not exist.');return q}
-function readProject(folder){const root=safeFolder(folder),manifestPath=path.join(root,PROJECT_FILE);if(!fs.existsSync(manifestPath))throw new Error('This folder does not contain a VEXORA project (Project.vexora).');const d=JSON.parse(fs.readFileSync(manifestPath,'utf8'));if(d.format!=='VEXORA_PROJECT'||!d.scene)throw new Error('Project file is invalid or unsupported.');return{...d,path:root,scenePath:path.join(root,d.scene),manifestPath}}
-function rememberProject(p){const s=readSettings();s.recentProjects=[{path:p.path,name:p.name,lastOpenedAt:new Date().toISOString()},...(s.recentProjects||[]).filter(x=>path.resolve(x.path)!==p.path)].slice(0,30);writeSettings(s)}
-function recentProjects(){const s=readSettings();return(s.recentProjects||[]).filter(x=>{try{return fs.existsSync(path.join(x.path,PROJECT_FILE))}catch(_){return false}}).map(x=>{try{const p=readProject(x.path);return{path:p.path,name:p.name,lastOpenedAt:x.lastOpenedAt||p.lastOpenedAt||p.createdAt,previewPath:path.join(p.path,'.vexora','preview.png'),updatedAt:p.updatedAt||p.createdAt}}catch(_){return null}}).filter(Boolean)}
-function createLauncher(){if(launcherWindow&&!launcherWindow.isDestroyed()){launcherWindow.show();launcherWindow.focus();return launcherWindow}const icon=path.join(__dirname,'renderer','resources','icons','exe_icon.png');launcherWindow=new BrowserWindow({width:1180,height:760,minWidth:900,minHeight:620,backgroundColor:'#17191d',autoHideMenuBar:true,...(fs.existsSync(icon)?{icon}:{}),webPreferences:{nodeIntegration:true,contextIsolation:false}});launcherWindow.loadFile(path.join(__dirname,'renderer','launcher.html'));launcherWindow.on('closed',()=>launcherWindow=null);return launcherWindow}
-function openProject(folder){const p=readProject(folder);p.lastOpenedAt=new Date().toISOString();p.updatedAt=p.lastOpenedAt;fs.writeFileSync(p.manifestPath,JSON.stringify({format:p.format,version:p.version,name:p.name,createdAt:p.createdAt,updatedAt:p.updatedAt,lastOpenedAt:p.lastOpenedAt,scene:p.scene,assets:p.assets,description:p.description},null,2));rememberProject(p);activeProject=p;if(launcherWindow&&!launcherWindow.isDestroyed())launcherWindow.close();const icon=path.join(__dirname,'renderer','resources','icons','exe_icon.png');editorWindow=new BrowserWindow({width:1500,height:900,minWidth:1050,minHeight:680,backgroundColor:'#1d1f23',autoHideMenuBar:true,...(fs.existsSync(icon)?{icon}:{}),webPreferences:{nodeIntegration:true,contextIsolation:false}});editorWindow.webContents.on('console-message',(_e,l,m,line,src)=>writeLog('[renderer console level='+l+'] '+m+' ('+src+':'+line+')'));editorWindow.webContents.on('did-fail-load',(_e,c,d,u)=>writeLog('[load failure '+c+'] '+d+' '+u));editorWindow.webContents.on('render-process-gone',(_e,d)=>{writeLog('[renderer process gone] '+JSON.stringify(d));dialog.showErrorBox('VEXORA — ошибка редактора','Процесс интерфейса завершился: '+d.reason+'. Журнал: '+path.join(app.getPath('userData'),'logs','vexora.log'))});editorWindow.on('closed',()=>{editorWindow=null;activeProject=null});editorWindow.loadFile(path.join(__dirname,'renderer','index.html'),{query:{project:p.path}});return{ok:true,path:p.path,name:p.name}}
-ipcMain.handle('launcher:get-state',()=>({projectRoot:readSettings().projectRoot||'',recentProjects:recentProjects()}));
-ipcMain.handle('launcher:choose-root',async()=>{const r=await dialog.showOpenDialog(launcherWindow,{title:'Choose VEXORA project location',properties:['openDirectory','createDirectory']});if(r.canceled||!r.filePaths[0])return null;const s=readSettings();s.projectRoot=r.filePaths[0];writeSettings(s);return s.projectRoot});
-ipcMain.handle('launcher:create-project',async(_e,raw)=>{const s=readSettings();if(!s.projectRoot)throw new Error('Choose a project location first.');const name=String(raw||'').trim();if(!name||name.length>64||/[<>:"/\\|?*\x00-\x1f]/.test(name)||/[. ]$/.test(name))throw new Error('Enter a valid project name (1–64 characters).');const root=path.join(s.projectRoot,name.replace(/\s+/g,' '));if(fs.existsSync(root))throw new Error('A folder with this project name already exists.');for(const d of ['Assets/Models','Assets/Textures','Assets/Materials','Scenes','Exports','.vexora'])fs.mkdirSync(path.join(root,d),{recursive:true});const now=new Date().toISOString();const data={format:'VEXORA_PROJECT',version:1,name:path.basename(root),createdAt:now,updatedAt:now,lastOpenedAt:now,scene:'Scenes/Main.tsproj',assets:'Assets',description:'VEXORA 3D project'};fs.writeFileSync(path.join(root,PROJECT_FILE),JSON.stringify(data,null,2));rememberProject(readProject(root));return{ok:true,path:root,name:data.name}});
-ipcMain.handle('launcher:open-project',(_e,p)=>openProject(p));
-ipcMain.handle('launcher:browse-project',async()=>{const r=await dialog.showOpenDialog(launcherWindow,{title:'Open VEXORA project folder',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return null;return openProject(r.filePaths[0])});
-ipcMain.handle('launcher:remove-recent',(_e,p)=>{const s=readSettings();s.recentProjects=(s.recentProjects||[]).filter(x=>path.resolve(x.path)!==path.resolve(p));writeSettings(s);return recentProjects()});
-ipcMain.handle('launcher:open-folder',(_e,p)=>shell.openPath(safeFolder(p)));
-ipcMain.handle('project:get-active',()=>activeProject?{path:activeProject.path,name:activeProject.name,scenePath:activeProject.scenePath,assetsPath:path.join(activeProject.path,activeProject.assets||'Assets')}:null);
-ipcMain.handle('project:capture-preview',async()=>{if(!editorWindow||editorWindow.isDestroyed()||!activeProject)return false;try{const image=await editorWindow.webContents.capturePage(),out=path.join(activeProject.path,'.vexora','preview.png');fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,image.toPNG());const p=readProject(activeProject.path),now=new Date().toISOString();fs.writeFileSync(p.manifestPath,JSON.stringify({format:p.format,version:p.version,name:p.name,createdAt:p.createdAt,updatedAt:now,lastOpenedAt:p.lastOpenedAt,scene:p.scene,assets:p.assets,description:p.description},null,2));return true}catch(e){writeLog('[preview capture failed] '+e.message);return false}});
-ipcMain.handle('project:back-to-launcher',()=>{if(editorWindow&&!editorWindow.isDestroyed())editorWindow.close();createLauncher();return true});
-ipcMain.handle('pick-dir',async()=>{const r=await dialog.showOpenDialog(editorWindow,{properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0]});
-ipcMain.handle('save-file',async()=>{const r=await dialog.showSaveDialog(editorWindow,{defaultPath:'project.tsproj',filters:[{name:'Project',extensions:['tsproj']}]});return r.canceled?null:r.filePath});
-ipcMain.handle('open-file',async()=>{const r=await dialog.showOpenDialog(editorWindow,{filters:[{name:'Project',extensions:['tsproj']}],properties:['openFile']});return r.canceled?null:r.filePaths[0]});
-app.whenReady().then(()=>createLauncher());app.on('activate',()=>{if(!launcherWindow&&!editorWindow)createLauncher()});app.on('window-all-closed',()=>app.quit());
+
+function writeLog(message) {
+  try {
+    const dir = path.join(app.getPath('userData'), 'logs');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'vexora.log'), new Date().toISOString() + ' ' + message + '\n');
+  } catch (_) {}
+}
+
+app.whenReady().then(() => {
+  const iconPath = path.join(__dirname, 'renderer', 'resources', 'icons', 'exe_icon.png');
+  const w = new BrowserWindow({
+    width: 1500,
+    height: 900,
+    minWidth: 1050,
+    minHeight: 680,
+    backgroundColor: '#1d1f23',
+    autoHideMenuBar: true,
+    ...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  });
+
+  w.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    writeLog('[renderer console level=' + level + '] ' + message + ' (' + sourceId + ':' + line + ')');
+  });
+  w.webContents.on('did-fail-load', (_event, code, description, url) => {
+    writeLog('[load failure ' + code + '] ' + description + ' ' + url);
+  });
+  w.webContents.on('render-process-gone', (_event, details) => {
+    writeLog('[renderer process gone] ' + JSON.stringify(details));
+    dialog.showErrorBox('VEXORA — ошибка редактора',
+      'Процесс интерфейса завершился: ' + details.reason +
+      '. Журнал: ' + path.join(app.getPath('userData'), 'logs', 'vexora.log'));
+  });
+
+  w.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  if (process.env.VEXORA_DEBUG === '1') w.webContents.openDevTools({ mode: 'detach' });
+});
+
+ipcMain.handle('pick-dir', async () => {
+  const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('save-file', async () => {
+  const r = await dialog.showSaveDialog({
+    defaultPath: 'project.tsproj',
+    filters: [{ name: 'Project', extensions: ['tsproj'] }]
+  });
+  return r.canceled ? null : r.filePath;
+});
+ipcMain.handle('open-file', async () => {
+  const r = await dialog.showOpenDialog({
+    filters: [{ name: 'Project', extensions: ['tsproj'] }],
+    properties: ['openFile']
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('docs-path', () => app.getPath('documents'));
+ipcMain.handle('show-item', (_e, p) => { shell.showItemInFolder(p); });
+app.on('window-all-closed', () => app.quit());

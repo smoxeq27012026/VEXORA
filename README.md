@@ -4,7 +4,7 @@
 
 # VEXORA
 
-**3D текстурирование и работа с материалами**
+**3D текстурирование и работа с материалами на Windows**
 
 Создавайте и редактируйте 3D-сцены, настраивайте материалы, рисуйте по моделям и UV-развёрткам, а затем экспортируйте результат для дальнейшей работы.
 
@@ -20,7 +20,7 @@
 
 ## О VEXORA
 
-VEXORA - настольное приложение для работы с 3D-моделями, текстурами и материалами. Проект объединяет 3D viewport, инструменты рисования, UV-редактор, управление слоями и экспорт в одном интерфейсе.
+VEXORA — настольное приложение для работы с 3D-моделями, текстурами и материалами. Проект объединяет 3D viewport, инструменты рисования, UV-редактор, управление слоями и экспорт в одном интерфейсе.
 
 Приложение построено на [Electron](https://www.electronjs.org/) и [Three.js](https://threejs.org/).
 
@@ -68,3 +68,9 @@ VEXORA - настольное приложение для работы с 3D-м�
 ## Лицензия
 
 Код проекта распространяется на условиях [The Unlicense](LICENSE). Сторонние библиотеки и материалы могут иметь собственные лицензии и условия использования.
+
+
+## Projects, nodes and decals (0.5.0)
+
+Start screen: create or open a project folder. Press **N** for the node editor, **U** for the UV window, **X** for box select, right-click for context menus.
+Unity: copy `VexoraImporter.cs` from an export into `Assets/Editor`, select the exported folder in the Project window and run *Assets > VEXORA > Create Materials*.

@@ -24,16 +24,16 @@ VEXORA brings a 3D viewport, texture-painting tools, a UV editor, material layer
 
 ## Features
 
-- **3D scene workflow** - inspect models, navigate the viewport, select objects and transform them.
-- **Model import** - OBJ, FBX, GLTF and GLB. Importing Blender `.blend` files requires Blender to be installed.
-- **Texture painting** - paint on 3D surfaces or in the 2D UV view.
-- **UV editing** - select vertices or faces, move, rotate, scale, detach and fit UVs to the 0–1 space.
-- **Layer workflow** - add paint layers and masks; adjust opacity and blend mode.
-- **Material channels** - Albedo, Metallic, Roughness, Emission, Normal, Ambient Occlusion and Height.
-- **Brush controls** - size, hardness, opacity, shape, angle, aspect ratio and mirroring.
-- **Scene editing** - select, copy, paste, rename, delete and separate selected faces.
-- **Undo / Redo** - history for supported editing operations.
-- **Unity export** - export prepared materials and textures as a folder and ZIP archive.
+- **3D scene workflow** — inspect models, navigate the viewport, select objects and transform them.
+- **Model import** — OBJ, FBX, GLTF and GLB. Importing Blender `.blend` files requires Blender to be installed.
+- **Texture painting** — paint on 3D surfaces or in the 2D UV view.
+- **UV editing** — select vertices or faces, move, rotate, scale, detach and fit UVs to the 0–1 space.
+- **Layer workflow** — add paint layers and masks; adjust opacity and blend mode.
+- **Material channels** — Albedo, Metallic, Roughness, Emission, Normal, Ambient Occlusion and Height.
+- **Brush controls** — size, hardness, opacity, shape, angle, aspect ratio and mirroring.
+- **Scene editing** — select, copy, paste, rename, delete and separate selected faces.
+- **Undo / Redo** — history for supported editing operations.
+- **Unity export** — export prepared materials and textures as a folder and ZIP archive.
 
 Feature availability depends on the source model, UV data, materials and external texture files.
 

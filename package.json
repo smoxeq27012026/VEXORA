@@ -1,7 +1,7 @@
 {
   "name": "vexora",
-  "version": "0.4.1",
-  "description": "VEXORA — 3D texture and material authoring",
+  "version": "0.5.0",
+  "description": "VEXORA \u2014 3D texture and material authoring",
   "main": "main.js",
   "author": "you",
   "scripts": {

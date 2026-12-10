@@ -15,7 +15,11 @@ const required = [
   'examples/jsm/loaders/OBJLoader.js',
   'examples/jsm/loaders/FBXLoader.js',
   'examples/jsm/loaders/GLTFLoader.js',
-  'examples/jsm/environments/RoomEnvironment.js'
+  'examples/jsm/environments/RoomEnvironment.js',
+  'examples/jsm/postprocessing/EffectComposer.js',
+  'examples/jsm/postprocessing/RenderPass.js',
+  'examples/jsm/postprocessing/UnrealBloomPass.js',
+  'examples/jsm/postprocessing/OutputPass.js'
 ];
 const missing = required.filter(file => !fs.existsSync(path.join(source, file)));
 if (missing.length) {

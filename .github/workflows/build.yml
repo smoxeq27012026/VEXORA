@@ -38,6 +38,10 @@ jobs:
       - name: Syntax-check renderer module
         shell: pwsh
         run: Get-Content renderer/app.js -Raw | node --input-type=module --check
+      - name: Syntax-check UI modules
+        shell: pwsh
+        run: |
+          foreach ($f in 'ui','decals','nodes','projects') { Get-Content "renderer/$f.js" -Raw | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax error in renderer/$f.js" } }
       - name: Build portable EXE
         run: npm run dist
       - name: Verify EXE artifact

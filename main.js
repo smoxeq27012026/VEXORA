@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -11,6 +11,7 @@ function writeLog(message) {
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
   const iconPath = path.join(__dirname, 'renderer', 'resources', 'icons', 'exe_icon.png');
   const w = new BrowserWindow({
     width: 1500,

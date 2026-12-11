@@ -1,3 +1,16 @@
+## 0.6.0
+
+- Projection decals (like URP Decal Projector): baked into the UV textures of every face inside the projector box, so they never stretch. Live preview, drag to move, Accept / Cancel, size relative to the object, depth, max angle, wear (noise erosion) and an optional wear mask from the node editor (Output target "decalmask"). Accepted decals write albedo, height, normal (tangent space), roughness, metallic and emission into the "Decals" layer. Generated decals: bullet hole, scratch, weld seam, rivet, crack, stain.
+- Brush fill "Texture / material": paint with any texture or a set of maps (basecolor / height / normal / roughness / metallic / ao / emission); relief and normal can be derived from brightness; seamless option; also usable from the Assets menu (image or folder).
+- Procedural texture generator (Material tab): rust, dirt, paint chipping, brushed metal, concrete, skin / leather pores, fabric, wood. Add as a layer or use as a brush.
+- Layers panel: readable rows with thumbnail, name, blend and opacity, mask badge, eye toggle, drag to reorder, "..." menu (rename, duplicate, mask, clear, merge down, move, delete).
+- Hold Alt to erase while painting.
+- Ctrl+Z works while a slider or colour field has focus (this was the main reason undo looked broken). Node graph edits, decals and generated layers are undoable. Stroke undo stores only touched tiles (much less memory), up to 300 steps by default.
+- Faster painting: only the dirty rectangle is recomposed, viewport raycasts are throttled to one per frame, face-limited painting uses a cached mask instead of a heavy clip path.
+- Settings popup (gear, Ctrl+,): editor, viewport, painting, project and shortcut pages.
+- Assets: explicit "..." button, multi-select (Ctrl / Shift), Delete key while the mouse is over Assets, "Use as texture brush", "Use as material brush" for folders.
+- The window menu bar is removed so Alt can be used for erasing.
+
 ## 0.5.0
 
 - Start launcher: folder-based projects (scene, settings, preview image, Assets/, Exports/), grid or list, search, recent list.

@@ -74,3 +74,9 @@ VEXORA — настольное приложение для работы с 3D-�
 
 Start screen: create or open a project folder. Press **N** for the node editor, **U** for the UV window, **X** for box select, right-click for context menus.
 Unity: copy `VexoraImporter.cs` from an export into `Assets/Editor`, select the exported folder in the Project window and run *Assets > VEXORA > Create Materials*.
+
+
+## Decals, texture brush, generator (0.6.0)
+
+Paint tab: Decals / Stickers (click on the model, drag, Accept with Enter) and Brush fill (Colour or Texture / material).
+Material tab: Preview and Generate texture. Settings: gear button or Ctrl+,.

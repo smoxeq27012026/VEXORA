@@ -37,18 +37,6 @@ button:hover{background:var(--p3)!important}button.on{background:rgba(76,145,255
 #uvp{background:var(--p1)!important}
 /* material preview */
 #matprev{display:flex;justify-content:center;background:radial-gradient(circle at 50% 35%,#2d333c,#14171b);border-radius:8px;margin-bottom:8px;overflow:hidden}
-/* launcher */
-#launch{position:fixed;inset:0;z-index:8000;background:radial-gradient(ellipse at 30% 10%,#1f2630,#0e1013 70%);display:flex;flex-direction:column;padding:28px 36px;gap:16px}
-#launch header{display:flex;align-items:center;gap:14px}#launch h1{margin:0;font-size:22px;letter-spacing:.14em;font-weight:600}#launch h1 small{display:block;font-size:11px;letter-spacing:.04em;color:var(--mu);font-weight:400}
-#launch .bar{display:flex;gap:8px;align-items:center}#launch .bar input[type=text]{max-width:260px;flex:none}
-#launch .list{flex:1;overflow:auto;display:grid;gap:14px;align-content:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-#launch .list.rows{grid-template-columns:1fr;gap:6px}
-.pcard{background:var(--p2);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .12s,transform .12s}
-.pcard:hover{border-color:var(--ac);transform:translateY(-2px)}.pcard .th{height:130px;background:#0f1114 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mu)}
-.pcard .ti{padding:9px 11px}.pcard b{display:block;font-size:13px}.pcard span{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rows .pcard{flex-direction:row;align-items:center;border-radius:8px}.rows .pcard .th{width:96px;height:56px}.rows .pcard .ti{flex:1;min-width:0}
-.pcard .act{display:flex;gap:4px;padding:0 8px}.pcard .act button{height:24px;min-width:24px;padding:0 6px}
-#launch .newp{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 /* assets explorer */
 .ax-bar{display:flex;gap:4px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.ax-bar button{height:26px;min-width:26px;padding:0 6px}.ax-bar input[type=text]{flex:0 1 120px;padding:3px 7px}
 .ax-path{flex:1;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:60px;direction:rtl;text-align:left}

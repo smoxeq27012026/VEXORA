@@ -31,24 +31,26 @@ function createProject(name,parent){const dir=path.join(parent,name.replace(/[\\
  fs.writeFileSync(path.join(dir,META),JSON.stringify({name,created:Date.now(),modified:Date.now(),version:1,settings:null},null,2));return dir}
 // ---------- launcher
 const L=document.createElement('div');L.id='launch';
-L.innerHTML=`<header><h1>VEXORA<small>3D texture painting studio</small></h1><span style="flex:1"></span><div class="bar"><input type="text" id="lq" placeholder="Search projects"><button id="lv" title="Grid / list"></button><button id="ln" class="on">New project</button><button id="lo">Open project folder…</button><button id="lskip">Skip</button></div></header>
-<div class="newp" id="lnew" hidden><input type="text" id="lname" value="Untitled Project" style="max-width:220px"><input type="text" id="lloc" style="flex:1;min-width:200px"><button id="lbrowse">Browse…</button><button id="lcreate" class="on">Create</button></div>
-<div class="list" id="llist"></div><div style="color:var(--mu);font-size:11px">A project is a folder: scene, settings, preview image, Assets/ and Exports/. Reload the Assets panel after changing files in Explorer.</div>`;
+L.innerHTML=`<div class="lside"><div class="lbrand">VEXORA</div>
+<div class="lnav"><button id="ln">${I('M12 5v14M5 12h14')}New project</button><button id="lo">${I(IC.dir)}Open project folder…</button><button id="lskip">${I('M5 12h14M13 6l6 6-6 6')}Continue without project</button></div>
+<div class="lhead"><span style="flex:1">Recent</span><input type="text" id="lq" placeholder="Search" style="max-width:130px"><button id="lv" title="List / grid"></button></div><div class="list" id="llist"></div></div>
+<div class="lmain"><div class="llogo">vexora</div><div class="lcomp" id="lnew"><input type="text" id="lname" value="Untitled Project" placeholder="Project name"><div class="lrow2"><input type="text" id="lloc"><button id="lbrowse">Browse…</button><button id="lcreate">Create project</button></div></div>
+<div class="lfoot">A project is a folder with the scene, settings, a preview image, Assets/ and Exports/. Press Reload in the Assets panel after changing files in Explorer.</div></div>`;
 document.body.appendChild(L);
-let lview=localStorage.getItem('vexora.lview')||'grid',defBase='';
+let lview=localStorage.getItem('vexora.lview')||'list',defBase='';
 const setLv=()=>{$('#lv').innerHTML=I(lview==='grid'?IC.list:IC.grid);$('#llist').classList.toggle('rows',lview==='list');localStorage.setItem('vexora.lview',lview)};
 $('#lv').onclick=()=>{lview=lview==='grid'?'list':'grid';setLv()};
 async function projects(){const out=new Map();REG.forEach(r=>out.set(r.path,r));try{const b=defBase;if(b&&fs.existsSync(b))fs.readdirSync(b).forEach(n=>{const d=path.join(b,n);if(!out.has(d)&&fs.existsSync(path.join(d,META)))out.set(d,{path:d,name:n})})}catch(e){}
  return [...out.values()].map(r=>({...r,meta:readMeta(r.path)})).filter(r=>r.meta).sort((a,b)=>(b.meta.modified||0)-(a.meta.modified||0))}
 async function fill(){const q=$('#lq').value.toLowerCase(),box=$('#llist');box.innerHTML='';const list=(await projects()).filter(p=>p.meta.name.toLowerCase().includes(q));
  if(!list.length){box.innerHTML='<div style="color:var(--mu)">No projects yet. Create one with “New project”.</div>';return}
- list.forEach(p=>{const tp=path.join(p.path,THUMB),has=fs.existsSync(tp),c=document.createElement('div');c.className='pcard';
+ list.forEach((p,i)=>{const tp=path.join(p.path,THUMB),has=fs.existsSync(tp),c=document.createElement('div');c.className='pcard';c.style.setProperty('--i',i);
   c.innerHTML=`<div class="th" style="${has?`background-image:url('${pathToFileURL(tp).href}?t=${p.meta.modified}')`:''}">${has?'':'No preview'}</div><div class="ti"><b></b><span class="pp"></span><span>${new Date(p.meta.modified||Date.now()).toLocaleString()}${p.meta.objects!=null?' · '+p.meta.objects+' objects':''}</span></div><div class="act"><button title="Show in folder">${I(IC.dir)}</button><button title="Remove from list">&#10005;</button></div>`;
   c.querySelector('b').textContent=p.meta.name;c.querySelector('.pp').textContent=p.path;
   const [b1,b2]=c.querySelectorAll('.act button');b1.onclick=e=>{e.stopPropagation();ipcRenderer.invoke('show-item',path.join(p.path,META))};b2.onclick=e=>{e.stopPropagation();REG=REG.filter(r=>r.path!==p.path);saveReg();fill()};
   c.onclick=()=>openProject(p.path);box.appendChild(c)})}
-async function showLauncher(){L.hidden=false;$('#lnew').hidden=true;await fill()}
-$('#lq').oninput=fill;$('#ln').onclick=()=>{$('#lnew').hidden=!$('#lnew').hidden};
+async function showLauncher(){L.hidden=false;await fill()}
+$('#lq').oninput=fill;$('#ln').onclick=()=>{$('#lname').focus();$('#lname').select()};
 $('#lbrowse').onclick=async()=>{const d=await ipcRenderer.invoke('pick-dir');if(d)$('#lloc').value=d};
 $('#lcreate').onclick=async()=>{const name=$('#lname').value.trim();if(!name)return VX.toast('Enter a project name',1);try{const dir=createProject(name,$('#lloc').value);await openProject(dir)}catch(e){VX.toast(e.message,1)}};
 $('#lo').onclick=async()=>{const d=await ipcRenderer.invoke('pick-dir');if(d)await openProject(d)};

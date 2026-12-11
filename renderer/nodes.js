@@ -2,7 +2,7 @@
 // "Apply to layer" bakes the Output nodes into a new layer (channels + optional mask) with undo.
 const fs=require('fs'),path=require('path');
 const VX=window.VX,$=s=>document.querySelector(s),S=VX.S,HDR=26,ROW=22,W=176;
-const COL={src:'#3a7d59',tex:'#8a6330',op:'#3f64a0',out:'#94404f'};
+const COL={src:'#2d3a33',tex:'#3b342a',op:'#2a3444',out:'#43303a'};
 const R=(k,min,max,step,v)=>({k,t:'r',min,max,step,v});
 const NT={
  color:{t:'Color',c:'src',in:[],ps:[{k:'col',t:'c',v:'#b5651d'}]},
@@ -66,7 +66,7 @@ const setView=()=>world.style.transform=`translate(${G.view.x}px,${G.view.y}px) 
 const wpos=e=>{const r=body.getBoundingClientRect();return[(e.clientX-r.left-G.view.x)/G.view.z,(e.clientY-r.top-G.view.y)/G.view.z]};
 const outPos=n=>[n.x+W,n.y+HDR+11],inPos=(n,i)=>[n.x,n.y+HDR+ROW*i+11];
 const bez=(a,b)=>{const d=Math.max(40,Math.abs(b[0]-a[0])*.5);return`M${a[0]},${a[1]} C${a[0]+d},${a[1]} ${b[0]-d},${b[1]} ${b[0]},${b[1]}`};
-function wires(){wg.innerHTML='';G.links.forEach(l=>{const a=G.nodes.find(n=>n.id===l.a),b=G.nodes.find(n=>n.id===l.b);if(!a||!b)return;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',bez(outPos(a),inPos(b,l.i)));p.setAttribute('fill','none');p.setAttribute('stroke','#9fb4d0');p.setAttribute('stroke-width','2');wg.appendChild(p)})}
+function wires(){wg.innerHTML='';G.links.forEach(l=>{const a=G.nodes.find(n=>n.id===l.a),b=G.nodes.find(n=>n.id===l.b);if(!a||!b)return;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',bez(outPos(a),inPos(b,l.i)));p.setAttribute('fill','none');p.setAttribute('stroke','#7d838c');p.setAttribute('stroke-width','2');wg.appendChild(p)})}
 let tT=null;const refresh=()=>{clearTimeout(tT);tT=setTimeout(drawThumbs,120)};
 function drawThumbs(){if(win.hidden)return;const memo=new Map();G.nodes.forEach(n=>{const cv=thumbs.get(n.id);if(!cv)return;const r=ev(n.id,64,memo),g=cv.getContext('2d');g.clearRect(0,0,64,64);if(r)g.drawImage(r,0,0)})}
 function add(type,x,y,p){const t=NT[type],n={id:G.nid++,type,x,y,p:Object.fromEntries(t.ps.map(q=>[q.k,q.v]))};Object.assign(n.p,p||{});G.nodes.push(n);return n}

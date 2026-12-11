@@ -1,3 +1,11 @@
+## 0.7.0
+
+- New look based on the OpenCode desktop client: layered greys (#101010 / #151515 / #1c1c1c / #232323), hairline borders, soft elevation, 6-14 px radii, Inter (bundled, Latin + Cyrillic), neutral selection, light primary buttons, custom sliders, segmented inspector tabs. No glow or neon.
+- Short ease-out motion for menus, windows, dialogs, toasts and launcher cards; respects reduced-motion.
+- Toolbar: no more horizontal scrolling, icon-only grouped buttons with separators, project name next to the home button, Export collapses to an icon on narrow windows.
+- Start screen redesigned like the OpenCode home: recent projects on the left (list or grid), large name and create card in the centre.
+- Viewport background and grid follow the theme; node editor uses muted category colours.
+
 ## 0.6.0
 
 - Projection decals (like URP Decal Projector): baked into the UV textures of every face inside the projector box, so they never stretch. Live preview, drag to move, Accept / Cancel, size relative to the object, depth, max angle, wear (noise erosion) and an optional wear mask from the node editor (Output target "decalmask"). Accepted decals write albedo, height, normal (tangent space), roughness, metallic and emission into the "Decals" layer. Generated decals: bullet hole, scratch, weld seam, rivet, crack, stain.

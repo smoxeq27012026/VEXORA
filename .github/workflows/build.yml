@@ -41,7 +41,7 @@ jobs:
       - name: Syntax-check UI modules
         shell: pwsh
         run: |
-          foreach ($f in 'ui','decals','nodes','projects') { Get-Content "renderer/$f.js" -Raw | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax error in renderer/$f.js" } }
+          foreach ($f in 'ui','paint','layers','decals','decalcore','nodes','settings','projects','theme') { Get-Content "renderer/$f.js" -Raw | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax error in renderer/$f.js" } }
       - name: Build portable EXE
         run: npm run dist
       - name: Verify EXE artifact

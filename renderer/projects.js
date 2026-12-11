@@ -19,7 +19,8 @@ VX.onSettings=()=>{if(!P)return;try{P.meta.settings=VX.collectSettings();fs.writ
 $('#save').addEventListener('click',e=>{if(!P)return;e.stopImmediatePropagation();if(save(true))VX.toast('Project saved')},true);
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();if(P){if(save(true))VX.toast('Project saved')}else $('#save').click()}});
 addEventListener('beforeunload',()=>{if(P)save(true)});
-setInterval(()=>{if(P&&L.hidden&&save(false))VX.toast('Autosaved')},180000);
+let lastAuto=Date.now();setInterval(()=>{const mn=(VX.prefs&&VX.prefs.autosave)||0;if(!mn||!P||!L.hidden||Date.now()-lastAuto<mn*60000)return;lastAuto=Date.now();if(save(false))VX.toast('Autosaved')},15000);
+VX.projectApi={get:()=>P,save:()=>{if(save(true))VX.toast('Project saved')},show:()=>P&&ipcRenderer.invoke('show-item',path.join(P.dir,META)),rename:n=>{if(!P)return;P.meta.name=n;save(false);document.title='VEXORA — '+n;bump(P.dir,n)},home:()=>$('#homeb').click()};
 // ---------- open / create
 async function openProject(dir){const meta=readMeta(dir);if(!meta){VX.toast('This folder is not a VEXORA project',1);return}
  P={dir,meta};VX.projectPath=path.join(dir,SCENE);VX.newScene();const sp=VX.projectPath;
@@ -55,7 +56,7 @@ $('#lskip').onclick=()=>{P=null;VX.projectPath=null;L.hidden=true;document.title
 $('#top').insertAdjacentHTML('afterbegin',`<button id="homeb" title="Projects">${I(IC.home)}</button>`);
 $('#homeb').onclick=async()=>{if(P)save(true);P=null;VX.projectPath=null;await showLauncher()};
 // ---------- assets explorer
-const AX={root:null,cwd:null,view:localStorage.getItem('vexora.aview')||'grid',sel:null,thumbs:new Map(),
+const AX={root:null,cwd:null,view:localStorage.getItem('vexora.aview')||'grid',sel:null,set:new Set(),thumbs:new Map(),
  setRoot(d){try{fs.mkdirSync(d,{recursive:true})}catch(e){}AX.root=AX.cwd=d;render()}};
 const MODEL=['.obj','.fbx','.glb','.gltf','.blend'],IMG=['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff'];
 const box0=$('#B .in');box0.innerHTML=`<div class="ax-bar"><button id="ax_up" title="Up">${I(IC.up)}</button><span class="ax-path" id="ax_path" style="direction:ltr"></span><button id="ax_re" title="Reload (rescan this folder)">${I(IC.re)}</button><button id="ax_nf" title="New folder">${I(IC.nf)}</button><button id="ax_imp" title="Import files into this folder">${I(IC.imp)}</button><button id="ax_v" title="Grid / list"></button><button id="ax_root" title="Choose another folder">${I(IC.root)}</button><input type="text" id="ax_q" placeholder="Filter"></div><div id="assets" class="ax-grid"></div><input type="file" id="ax_f" multiple hidden>`;
@@ -69,12 +70,12 @@ function render(){const box=$('#assets');box.className=AX.view==='grid'?'ax-grid
  const q=$('#ax_q').value.toLowerCase();let items=[];try{items=fs.readdirSync(AX.cwd,{withFileTypes:true}).filter(d=>!d.name.startsWith('.')&&d.name.toLowerCase().includes(q))}catch(e){}
  items.sort((a,b)=>(b.isDirectory()-a.isDirectory())||a.name.localeCompare(b.name));let nimg=0;
  items.forEach(d=>{const p=path.join(AX.cwd,d.name),ext=path.extname(d.name).toLowerCase(),dir=d.isDirectory(),mo=MODEL.includes(ext),im=IMG.includes(ext);if(!dir&&!mo&&!im)return;
-  const it=document.createElement('div');it.className='ax-it'+(AX.sel===p?' sel':'');it.draggable=!dir;let size='';if(!dir)try{size=fmt(fs.statSync(p).size)}catch(e){}
-  it.innerHTML=`<div class="im">${dir?I(IC.dir):ext.slice(1).toUpperCase()}</div><span title="${d.name}"></span>${AX.view==='list'?`<em>${size}</em>`:''}`;it.querySelector('span').textContent=d.name;const imEl=it.querySelector('.im');
+  const it=document.createElement('div');it.className='ax-it'+(AX.set.has(p)?' sel':'');it.draggable=!dir;it.dataset.p=p;let size='';if(!dir)try{size=fmt(fs.statSync(p).size)}catch(e){}
+  it.innerHTML=`<div class="im">${dir?I(IC.dir):ext.slice(1).toUpperCase()}</div><span title="${d.name}"></span><button class="axm" title="More actions">&#8943;</button>${AX.view==='list'?`<em>${size}</em>`:''}`;it.querySelector('span').textContent=d.name;const imEl=it.querySelector('.im');
   if(im&&nimg++<150)thumb(p,imEl);
   if(mo&&ext!=='.blend'){const g=document.createElement('img');g.style.cssText='max-width:100%;max-height:100%';g.onload=()=>{imEl.childNodes[0]&&imEl.childNodes[0].nodeType===3&&imEl.childNodes[0].remove()};imEl.appendChild(g);VX.renderAssetPreview(p,g)}
-  it.onclick=()=>{AX.sel=p;box.querySelectorAll('.ax-it').forEach(x=>x.classList.remove('sel'));it.classList.add('sel')};
-  it.ondblclick=()=>act(p,dir?'open':mo?'load':'layer');it.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();AX.sel=p;menu(e,p,dir,mo,im)};
+  it.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey){AX.set.has(p)?AX.set.delete(p):AX.set.add(p)}else AX.set=new Set([p]);AX.sel=p;box.querySelectorAll('.ax-it').forEach(x=>x.classList.toggle('sel',AX.set.has(x.dataset.p)))};it.querySelector('.axm').onclick=ev=>{ev.stopPropagation();AX.set=new Set([p]);AX.sel=p;const r=ev.target.getBoundingClientRect();menu({clientX:r.left,clientY:r.bottom+2},p,dir,mo,im)};
+  it.ondblclick=()=>act(p,dir?'open':mo?'load':'layer');it.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(!AX.set.has(p))AX.set=new Set([p]);AX.sel=p;box.querySelectorAll('.ax-it').forEach(x=>x.classList.toggle('sel',AX.set.has(x.dataset.p)));menu(e,p,dir,mo,im)};
   it.ondragstart=e=>{e.dataTransfer.setData('text/vexora-path',p);e.dataTransfer.effectAllowed='copy'};box.appendChild(it)})}
 const CHN=[['Albedo','albedo'],['Metallic','metal'],['Roughness','rough'],['Emission','emis'],['Normal','normal'],['Ambient occlusion','ao'],['Height','height'],['Layer mask','mask']];
 async function act(p,what,ch){try{
@@ -83,12 +84,17 @@ async function act(p,what,ch){try{
  if(what==='decal'){await VX.decal.usePath(p);return}
  if(what==='brush'){VX.setBrushImage(await imgFromPath(p));return}
  if(what==='node'){VX.nodes.addImage(p);return}
+ if(what==='texbrush'){VX.texBrush.useImage(await imgFromPath(p),path.basename(p));return}
+ if(what==='matbrush'){const maps={};for(const f of fs.readdirSync(p)){if(!IMG.includes(path.extname(f).toLowerCase()))continue;const k=VX.keyOfName(f);if(k&&!maps[k]){try{maps[k]=await imgFromPath(path.join(p,f))}catch(e){VX.toast(f+' is broken',1)}}}if(!Object.keys(maps).length){VX.toast('No images named basecolor / height / normal / roughness … in that folder',1);return}VX.texBrush.setMaps(maps,path.basename(p));return}
  }catch(e){VX.toast(path.basename(p)+': '+(e.message||'cannot be read'),1)}}
 function menu(e,p,dir,mo,im){const n=path.basename(p),base=[{label:'Show in folder',fn:()=>ipcRenderer.invoke('show-item',p)},{label:'Rename…',fn:async()=>{const v=await VX.ask('New name',n);if(v&&v!==n){try{fs.renameSync(p,path.join(path.dirname(p),v));render()}catch(x){VX.toast(x.message,1)}}}},
-  {label:'Delete…',fn:async()=>{if(await VX.confirm('Delete “'+n+'” permanently?')){try{fs.rmSync(p,{recursive:true,force:true});render()}catch(x){VX.toast(x.message,1)}}}}];
- if(dir)return VX.menu(e.clientX,e.clientY,[{head:n},{label:'Open',fn:()=>act(p,'open')},'-',...base]);
+  {label:AX.set.size>1&&AX.set.has(p)?'Delete '+AX.set.size+' items…':'Delete…',fn:()=>delSel(AX.set.has(p)?[...AX.set]:[p])}];
+ if(dir)return VX.menu(e.clientX,e.clientY,[{head:n},{label:'Open',fn:()=>act(p,'open')},{label:'Use as material brush (basecolor / height / normal…)',fn:()=>act(p,'matbrush')},'-',...base]);
  if(mo)return VX.menu(e.clientX,e.clientY,[{head:n},{label:'Add to scene',fn:()=>act(p,'load')},'-',...base]);
- VX.menu(e.clientX,e.clientY,[{head:n},{label:'Apply as new layer (current channel)',fn:()=>act(p,'layer')},...CHN.map(([t,c])=>({label:t,sub:1,fn:()=>act(p,'layer',c)})),'-',{label:'Use as decal',fn:()=>act(p,'decal')},{label:'Use as brush',fn:()=>act(p,'brush')},{label:'Add to node graph',fn:()=>act(p,'node')},'-',...base])}
+ VX.menu(e.clientX,e.clientY,[{head:n},{label:'Apply as new layer (current channel)',fn:()=>act(p,'layer')},...CHN.map(([t,c])=>({label:t,sub:1,fn:()=>act(p,'layer',c)})),'-',{label:'Use as decal (projected)',fn:()=>act(p,'decal')},{label:'Use as texture brush',fn:()=>act(p,'texbrush')},{label:'Use as brush',fn:()=>act(p,'brush')},{label:'Add to node graph',fn:()=>act(p,'node')},'-',...base])}
+async function delSel(list){if(!list.length)return;const nm=list.length===1?'“'+path.basename(list[0])+'”':list.length+' items';if(!(await VX.confirm('Delete '+nm+' permanently?')))return;list.forEach(q=>{try{fs.rmSync(q,{recursive:true,force:true})}catch(x){VX.toast(x.message,1)}});AX.set=new Set();render()}
+let axHover=false;{const ab=$('#assets').parentElement;ab.addEventListener('mouseenter',()=>axHover=true);ab.addEventListener('mouseleave',()=>axHover=false)}
+addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'&&!['checkbox','range','color','button'].includes(t.type)||t.tagName==='TEXTAREA'))return;if(e.key==='Delete'&&axHover&&AX.set.size){e.preventDefault();e.stopPropagation();delSel([...AX.set])}},true);
 $('#ax_up').onclick=()=>{if(AX.cwd&&AX.cwd!==AX.root){AX.cwd=path.dirname(AX.cwd);render()}};
 $('#ax_re').onclick=()=>{AX.thumbs.clear();render();VX.toast('Assets reloaded')};
 $('#ax_v').onclick=()=>{AX.view=AX.view==='grid'?'list':'grid';localStorage.setItem('vexora.aview',AX.view);render()};

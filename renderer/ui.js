@@ -86,14 +86,6 @@ vp.addEventListener('contextmenu',e=>{e.preventDefault();if(e.target!==R.domElem
  else VX.menu(e.clientX,e.clientY,[{head:'Add object'},...Object.keys(PRIM).map(n=>({label:n,sub:1,fn:()=>VX.addPrim(n)})),'-',{label:'Paste',fn:VX.pasteSelection},{label:'Select none',fn:()=>VX.select(null)},{label:'Toggle grid',fn:()=>VX.grid.visible=!VX.grid.visible}])});
 $('#tree').addEventListener('contextmenu',e=>{const row=e.target.closest('.t');if(!row)return;e.preventDefault();let o=null;VX.rowOf.forEach((el,k)=>{if(el===row)o=k});if(!o)return;if(!VX.sel.includes(o))VX.select(o);
  VX.menu(e.clientX,e.clientY,[{head:o.name||o.type},{label:'Rename (F2)',fn:()=>row.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))},{label:'Frame',fn:VX.frame},{label:'Duplicate',fn:()=>{VX.copySelection();VX.pasteSelection()}},{label:'Delete',fn:VX.del}])});
-const cloneC=c=>{const n=VX.mk();n.getContext('2d').drawImage(c,0,0);return n};
-function layerOp(fn){const m=VX.cm();if(!m||!m.userData.L)return;const L=m.userData.L,b=VX.layerSnapshot(L);fn(L,m);VX.recordLayerChange(m,L,b);VX.compose(m);VX.lui()}
-$('#layers').addEventListener('contextmenu',e=>{const row=e.target.closest('.t');if(!row)return;e.preventDefault();const m=VX.cm();if(!m||!m.userData.L)return;const L=m.userData.L,rows=[...$('#layers').children],i=L.layers.length-1-rows.indexOf(row);if(i<0||i>=L.layers.length)return;
- L.a=i;VX.lui();const l=L.layers[i],n=L.layers.length,swap=(a,b)=>layerOp(L=>{[L.layers[a],L.layers[b]]=[L.layers[b],L.layers[a]];L.a=b});
- VX.menu(e.clientX,e.clientY,[{head:l.name},{label:'Rename…',fn:async()=>{const v=await VX.ask('Layer name',l.name);if(v)layerOp(()=>{l.name=v})}},
-  {label:'Duplicate',fn:()=>layerOp(L=>{const c={};VX.CH.forEach(k=>c[k]=cloneC(l.c[k]));L.layers.splice(i+1,0,{...l,name:l.name+' copy',c,mask:l.mask&&cloneC(l.mask)});L.a=i+1})},
-  {label:l.mask?'Remove mask':'Add mask',fn:()=>layerOp(()=>{l.mask=l.mask?null:VX.mk('#fff')})},{label:l.vis?'Hide':'Show',fn:()=>layerOp(()=>{l.vis=!l.vis})},
-  {label:'Move up',off:i>=n-1,fn:()=>swap(i,i+1)},{label:'Move down',off:i<=0,fn:()=>swap(i,i-1)},'-',{label:'Delete layer',off:n<2,fn:()=>layerOp(L=>{L.layers.splice(i,1);L.a=Math.max(0,i-1)})}])});
 // ---------- custom brushes (any image: white = paint)
 $('#shape').insertAdjacentHTML('beforeend','<option value="custom">Custom image</option>');
 $('#shape').closest('.row').insertAdjacentHTML('afterend','<div class="row"><button id="brload">Load brush image…</button><input type="file" id="brf" accept="image/*" hidden></div>');
@@ -167,7 +159,7 @@ public class VexoraImporter {
 }
 `;
 VX.exportExtras=(out,z)=>{const info={bloom:{enabled:bloomOn(),threshold:+$('#bl_thr').value,intensity:+$('#bl_str').value,radius:+$('#bl_rad').value}},j=JSON.stringify(info,null,2);
- fs.writeFileSync(path.join(out,'vexora_bloom.json'),j);z.file('vexora_bloom.json',j);fs.writeFileSync(path.join(out,'VexoraImporter.cs'),CS);z.file('VexoraImporter.cs',CS)};
+ fs.writeFileSync(path.join(out,'vexora_bloom.json'),j);z.file('vexora_bloom.json',j);if(!VX.prefs||VX.prefs.cs!==false){fs.writeFileSync(path.join(out,'VexoraImporter.cs'),CS);z.file('VexoraImporter.cs',CS)}};
 // ---------- settings saved per project
 VX.collectSettings=()=>({lay:{...lay},theme:document.documentElement.dataset.theme,quality:$('#qual').value,bloom:{on:bloomOn(),thr:+$('#bl_thr').value,str:+$('#bl_str').value,rad:+$('#bl_rad').value},uv:winState(VX.uvp),wins:VX.winStates?VX.winStates():{}});
 VX.applySettings=s=>{if(!s)return;if(s.lay){Object.assign(lay,s.lay);setLay()}if(s.theme){document.documentElement.dataset.theme=s.theme}

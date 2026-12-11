@@ -18,8 +18,11 @@ const NT={
  threshold:{t:'Threshold',c:'op',in:['In'],ps:[R('level',0,1,.01,.5),R('soft',0,.5,.01,.05)]},
  blur:{t:'Blur',c:'op',in:['In'],ps:[R('radius',0,40,1,4)]},
  normal:{t:'Height to Normal',c:'op',in:['Height'],ps:[R('strength',0,10,.1,3)]},
- output:{t:'Output',c:'out',out:false,in:['In'],ps:[{k:'target',t:'s',o:['albedo','metal','rough','emis','normal','ao','height','mask'],v:'albedo'}]}};
-let G={nodes:[],links:[],nid:1,view:{x:30,y:30,z:1}},selNode=0;const thumbs=new Map(),imgCache=new Map();
+ output:{t:'Output',c:'out',out:false,in:['In'],ps:[{k:'target',t:'s',o:['albedo','metal','rough','emis','normal','ao','height','mask','decalmask'],v:'albedo'}]}};
+let G={nodes:[],links:[],nid:1,view:{x:30,y:30,z:1}},selNode=0;
+const snapG=()=>JSON.stringify({nodes:G.nodes,links:G.links,nid:G.nid});let gb=snapG();
+function commit(){const a=snapG();if(a===gb)return;const b=gb;gb=a;VX.record({scene:true,kind:'custom',undo:()=>setG(b),redo:()=>setG(a)})}
+function setG(s){const o=JSON.parse(s);G.nodes=o.nodes;G.links=o.links;G.nid=o.nid;gb=s;selNode=0;if(!win.hidden)render();VX.changed()}const thumbs=new Map(),imgCache=new Map();
 // ----- evaluation (resolution independent: N is the canvas size)
 const C=N=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -78,8 +81,8 @@ function nodeEl(n){const t=NT[n.type],e=document.createElement('div');e.classNam
   else if(p.t==='c'){el=document.createElement('input');el.type='color';el.value=n.p[p.k];el.oninput=()=>{n.p[p.k]=el.value;refresh()}}
   else if(p.t==='b'){el=document.createElement('input');el.type='checkbox';el.checked=!!n.p[p.k];el.onchange=()=>{n.p[p.k]=el.checked;refresh()}}
   else if(p.t==='s'){el=document.createElement('select');p.o.forEach(o=>{const op=document.createElement('option');op.textContent=o;el.appendChild(op)});el.value=n.p[p.k];el.onchange=()=>{n.p[p.k]=el.value;refresh()}}
-  else{el=document.createElement('button');el.textContent=n.p.path?path.basename(n.p.path):'Choose…';el.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const file=f.files[0];if(file&&file.path){n.p.path=file.path;el.textContent=file.name;imgCache.delete(file.path);refresh()}};f.click()}}
-  row.appendChild(el);np.appendChild(row)});
+  else{el=document.createElement('button');el.textContent=n.p.path?path.basename(n.p.path):'Choose…';el.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const file=f.files[0];if(file&&file.path){n.p.path=file.path;el.textContent=file.name;imgCache.delete(file.path);refresh();commit()}};f.click()}}
+  row.appendChild(el);np.appendChild(row);if(el.tagName!=='BUTTON')el.addEventListener('change',commit)});
  if(t.out!==false){const c=document.createElement('canvas');c.width=c.height=64;e.appendChild(c);thumbs.set(n.id,c)}return e}
 function render(){world.querySelectorAll('.nn').forEach(e=>e.remove());thumbs.clear();G.nodes.forEach(n=>world.appendChild(nodeEl(n)));wires();setView();refresh()}
 const select=id=>{selNode=id;world.querySelectorAll('.nn').forEach(x=>x.classList.toggle('sel',+x.dataset.id===id))};
@@ -90,20 +93,20 @@ body.addEventListener('pointerdown',e=>{
   if(sk.classList.contains('out'))from=+sk.dataset.n;else{const i=G.links.findIndex(l=>l.b===+sk.dataset.n&&l.i===+sk.dataset.i);if(i<0)return;from=G.links[i].a;G.links.splice(i,1);wires()}
   const a=G.nodes.find(n=>n.id===from),mv=ev=>tmp.setAttribute('d',bez(outPos(a),wpos(ev)));
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);tmp.setAttribute('d','');const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.sk.in');
-   if(t&&+t.dataset.n!==from&&!reaches(+t.dataset.n,from)){G.links=G.links.filter(l=>!(l.b===+t.dataset.n&&l.i===+t.dataset.i));G.links.push({a:from,b:+t.dataset.n,i:+t.dataset.i})}wires();refresh();VX.changed()};
+   if(t&&+t.dataset.n!==from&&!reaches(+t.dataset.n,from)){G.links=G.links.filter(l=>!(l.b===+t.dataset.n&&l.i===+t.dataset.i));G.links.push({a:from,b:+t.dataset.n,i:+t.dataset.i})}wires();refresh();commit();VX.changed()};
   mv(e);addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
  const nh=e.target.closest('.nh');
  if(nh){const el=nh.parentElement,id=+el.dataset.id,n=G.nodes.find(x=>x.id===id);e.stopPropagation();e.preventDefault();
-  if(e.target.tagName==='I'){G.nodes=G.nodes.filter(x=>x.id!==id);G.links=G.links.filter(l=>l.a!==id&&l.b!==id);render();VX.changed();return}
+  if(e.target.tagName==='I'){G.nodes=G.nodes.filter(x=>x.id!==id);G.links=G.links.filter(l=>l.a!==id&&l.b!==id);render();commit();VX.changed();return}
   select(id);const[x0,y0]=wpos(e),nx=n.x,ny=n.y,mv=ev=>{const[x,y]=wpos(ev);n.x=Math.round(nx+x-x0);n.y=Math.round(ny+y-y0);el.style.left=n.x+'px';el.style.top=n.y+'px';wires()};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);VX.changed()};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);commit();VX.changed()};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
  if(e.target.closest('.nn')||e.button===2)return;
  const sx=e.clientX,sy=e.clientY,vx=G.view.x,vy=G.view.y;body.style.cursor='grabbing';const mv=ev=>{G.view.x=vx+ev.clientX-sx;G.view.y=vy+ev.clientY-sy;setView()};
  const up=()=>{body.style.cursor='';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);VX.changed()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 body.addEventListener('wheel',e=>{e.preventDefault();const r=body.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z0=G.view.z,z=Math.max(.35,Math.min(2,z0*(e.deltaY<0?1.12:.89)));G.view.x=mx-(mx-G.view.x)/z0*z;G.view.y=my-(my-G.view.y)/z0*z;G.view.z=z;setView()},{passive:false});
-body.addEventListener('contextmenu',e=>{e.preventDefault();const sk=e.target.closest('.sk.in');if(sk){G.links=G.links.filter(l=>!(l.b===+sk.dataset.n&&l.i===+sk.dataset.i));wires();refresh();return}const[x,y]=wpos(e);addMenu(e.clientX,e.clientY,x,y)});
+body.addEventListener('contextmenu',e=>{e.preventDefault();const sk=e.target.closest('.sk.in');if(sk){G.links=G.links.filter(l=>!(l.b===+sk.dataset.n&&l.i===+sk.dataset.i));wires();refresh();commit();return}const[x,y]=wpos(e);addMenu(e.clientX,e.clientY,x,y)});
 function addMenu(cx,cy,x,y){const grp=[['Sources','src'],['Textures','tex'],['Operations','op'],['Output','out']],items=[];
- grp.forEach(([h,c])=>{items.push({head:h});Object.keys(NT).filter(k=>NT[k].c===c).forEach(k=>items.push({label:NT[k].t,sub:1,fn:()=>{const n=add(k,Math.round(x),Math.round(y));render();select(n.id);VX.changed()}}))});VX.menu(cx,cy,items)}
+ grp.forEach(([h,c])=>{items.push({head:h});Object.keys(NT).filter(k=>NT[k].c===c).forEach(k=>items.push({label:NT[k].t,sub:1,fn:()=>{const n=add(k,Math.round(x),Math.round(y));render();select(n.id);commit();VX.changed()}}))});VX.menu(cx,cy,items)}
 const center=()=>[(body.clientWidth/2-G.view.x)/G.view.z-60,(body.clientHeight/2-G.view.y)/G.view.z-60];
 $('#nd_add').onclick=e=>{const r=e.target.getBoundingClientRect(),[x,y]=center();addMenu(r.left,r.bottom+4,x,y)};
 const TPL={
@@ -111,12 +114,12 @@ const TPL={
  'Roughness variation':()=>{const n=add('noise',20,20,{scale:12,contrast:1.6}),l=add('levels',250,20,{bright:1,contrast:1.2}),o=add('output',480,20,{target:'rough'});link(n,l);link(l,o)},
  'Scattered stickers (pick an image)':()=>{const i=add('image',20,20),s=add('scatter',250,20),a=add('output',480,20,{target:'albedo'}),b=add('output',480,150,{target:'height'});link(i,s);link(s,a);link(s,b)},
  'Random tint per tile':()=>{const r=add('random',20,20,{cells:12,color:true}),m=add('mix',250,20,{mode:'multiply'}),c=add('color',20,150,{col:'#ffffff'}),o=add('output',480,20,{target:'albedo'});link(c,m,0);link(r,m,1);link(m,o)}};
-$('#nd_tpl').onclick=e=>{const r=e.target.getBoundingClientRect();VX.menu(r.left,r.bottom+4,Object.keys(TPL).map(k=>({label:k,fn:()=>{TPL[k]();render();VX.changed()}})))};
-$('#nd_clear').onclick=async()=>{if(G.nodes.length&&!(await VX.confirm('Remove all nodes?')))return;G.nodes=[];G.links=[];render();VX.changed()};
+$('#nd_tpl').onclick=e=>{const r=e.target.getBoundingClientRect();VX.menu(r.left,r.bottom+4,Object.keys(TPL).map(k=>({label:k,fn:()=>{TPL[k]();render();commit();VX.changed()}})))};
+$('#nd_clear').onclick=async()=>{if(G.nodes.length&&!(await VX.confirm('Remove all nodes?')))return;G.nodes=[];G.links=[];render();commit();VX.changed()};
 $('#nd_x').onclick=()=>toggle(false);
-function toggle(v){win.hidden=v===undefined?!win.hidden:!v;if(!win.hidden){if(!G.nodes.length)TPL['Dirt overlay (colour + noise mask)']();render()}$('#nodeb')&&$('#nodeb').classList.toggle('on',!win.hidden);VX.changed()}
+function toggle(v){win.hidden=v===undefined?!win.hidden:!v;if(!win.hidden){if(!G.nodes.length){TPL['Dirt overlay (colour + noise mask)']();gb=snapG()}render()}$('#nodeb')&&$('#nodeb').classList.toggle('on',!win.hidden);VX.changed()}
 // ----- bake into the active mesh
-$('#nd_apply').onclick=()=>{const m=VX.cm();if(!m){VX.toast('Select a mesh first',1);return}const outs=G.nodes.filter(n=>n.type==='output');if(!outs.length){VX.toast('Add an Output node',1);return}
+$('#nd_apply').onclick=()=>{const m=VX.cm();if(!m){VX.toast('Select a mesh first',1);return}const outs=G.nodes.filter(n=>n.type==='output'&&n.p.target!=='decalmask');if(!outs.length){VX.toast('Add an Output node',1);return}
  VX.toast('Baking graph…');setTimeout(()=>{const L=VX.ensure(m);if(!L)return;const before=VX.layerSnapshot(L),l=VX.newLayer('Nodes'),memo=new Map();let done=0;
   outs.forEach(o=>{const src=ev(o.id,S,memo);if(!src)return;const t=o.p.target;
    if(t==='mask'){const mc=VX.mk(),g=mc.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,S,S),q=d.data;for(let i=0;i<q.length;i+=4){q[i+3]=lum(q,i)*q[i+3]/255;q[i]=q[i+1]=q[i+2]=255}g.putImageData(d,0,0);l.mask=mc}
@@ -125,6 +128,6 @@ $('#nd_apply').onclick=()=>{const m=VX.cm();if(!m){VX.toast('Select a mesh first
 // ----- toolbar button, hotkey, project data
 $('#top #uvb').insertAdjacentHTML('beforebegin','<button id="nodeb" title="Node editor (N)"><svg viewBox="0 0 24 24"><path d="M3 5h7v5H3zM14 14h7v5h-7zM10 8h2a2 2 0 0 1 2 2v4"/></svg></button>');
 $('#nodeb').onclick=()=>toggle();addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;if(e.key.toLowerCase()==='n'&&!e.ctrlKey)toggle()});
-VX.hooks.push({save:prj=>{prj.nodes=JSON.parse(JSON.stringify(G))},load:prj=>{if(prj.nodes&&prj.nodes.nodes){G=prj.nodes;selNode=0;if(!win.hidden)render()}else{G={nodes:[],links:[],nid:1,view:{x:30,y:30,z:1}}}}});
+VX.hooks.push({save:prj=>{prj.nodes=JSON.parse(JSON.stringify(G))},load:prj=>{if(prj.nodes&&prj.nodes.nodes){G=prj.nodes;selNode=0;if(!win.hidden)render()}else{G={nodes:[],links:[],nid:1,view:{x:30,y:30,z:1}}}gb=snapG()}});
 VX.winStates=()=>({nodes:VX.winState(win)});VX.applyWins=w=>{if(w.nodes)VX.winApply(win,w.nodes);if(!win.hidden)render();$('#nodeb').classList.toggle('on',!win.hidden)};
-VX.nodes={addImage:p=>{win.hidden=false;const[x,y]=center(),n=add('image',Math.round(x),Math.round(y),{path:p});render();select(n.id);$('#nodeb').classList.add('on')},toggle};
+VX.nodes={evalTarget:(t,N)=>{const o=G.nodes.find(x=>x.type==='output'&&x.p.target===t);return o?ev(o.id,N,new Map()):null},addImage:p=>{win.hidden=false;const[x,y]=center(),n=add('image',Math.round(x),Math.round(y),{path:p});render();select(n.id);$('#nodeb').classList.add('on')},toggle};
